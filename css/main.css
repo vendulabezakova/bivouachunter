@@ -268,7 +268,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 }
 
 .auth-image {
-    background-image: url('/static/spots/img/bivouac-hunter-login.webp');
+    background-image: url('../img/bivouac-hunter-login.webp');
     background-size: cover;
     background-position: center;
     position: relative;
@@ -783,7 +783,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     .auth-image { display: none; }
 
     .auth-form-side {
-        background-image: url('/static/spots/img/bivouac-hunter-login.webp');
+        background-image: url('../img/bivouac-hunter-login.webp');
         background-size: cover;
         background-position: center;
         position: relative;
