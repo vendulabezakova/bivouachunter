@@ -1,39 +1,13 @@
 const map = L.map('map', { zoomControl: true });
 
-// Zkus geolokaci hned při inicializaci mapy
-if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-        function(position) {
-            map.setView([position.coords.latitude, position.coords.longitude], 13);
-        },
-        function() {
-            map.setView([49.8, 15.5], 7);
-        }
-    );
-} else {
-    map.setView([49.8, 15.5], 7);
-}
+// Výchozí pohled, když geolokace selže nebo ji uživatel odmítne: Beskydy
+const FALLBACK_VIEW = { center: [49.50, 18.30], zoom: 11 };
 
 L.tileLayer(`https://api.mapy.cz/v1/maptiles/outdoor/256/{z}/{x}/{y}?apikey=${MAPY_CZ_API_KEY}`, {
     attribution: '<a href="https://api.mapy.cz/copyright" target="_blank">© Mapy.cz</a>',
     minZoom: 0,
     maxZoom: 19,
 }).addTo(map);
-
-const spots = SPOTS_DATA;
-
-spots.forEach(spot => {
-    const marker = L.marker([spot.lat, spot.lng]).addTo(map);
-    marker.bindPopup(`
-        <strong>${spot.name}</strong><br>
-        Terén: ${spot.terrain}<br>
-        Orientace: ${spot.orientation}<br>
-        Nadmořská výška: ${spot.elevation} m<br>
-        Voda: ${spot.water_nearby ? '✅ ' + spot.water_distance + ' m' : '❌'}<br>
-        Přístřešek: ${spot.shelter_nearby ? '✅ ' + spot.shelter_distance + ' m' : '❌'}<br>
-        Expozice větru: ${spot.wind_exposure}/5
-    `);
-});
 
 // =====================
 // HELPERS
@@ -83,12 +57,10 @@ function closeFilter() {
 }
 
 function resetFilters() {
-    ['f-orientation', 'f-terrain', 'f-water', 'f-shelter', 'f-trail', 'f-slope', 'f-bivakreg'].forEach(id => {
+    ['f-water', 'f-shelter', 'f-trail', 'f-slope', 'f-bivakreg'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
-    const elev = document.getElementById('f-elevation');
-    if (elev) elev.value = '';
     updateFilterBtn(0);
     updateActiveFilterBar();
     closeFilter();
@@ -96,16 +68,10 @@ function resetFilters() {
 }
 
 function applyFilters() {
-    const params = new URLSearchParams();
     const water = document.getElementById('f-water').value;
     const shelter = document.getElementById('f-shelter').value;
-    const elevation = document.getElementById('f-elevation') ? document.getElementById('f-elevation').value : '';
 
-    if (water) params.append('water_max', water);
-    if (shelter) params.append('shelter_max', shelter);
-    if (elevation) params.append('elevation_min', elevation);
-
-    const count = [water, shelter, elevation].filter(Boolean).length;
+    const count = [water, shelter].filter(Boolean).length;
     updateFilterBtn(count);
     closeFilter();
 
@@ -120,10 +86,6 @@ function applyFilters() {
         fetchPOIFiltered(center.lat, center.lng, water ? radiusM : 0, shelter ? radiusM : 0);
     } else {
         clearPOI();
-    }
-
-    if (elevation) {
-        window.location.href = '/?' + params.toString();
     }
 
     updateActiveFilterBar();
@@ -488,27 +450,13 @@ if (navigator.geolocation) {
             hideLoading();
         },
         function() {
-            map.setView([49.8, 15.5], 7);
+            map.setView(FALLBACK_VIEW.center, FALLBACK_VIEW.zoom);
             hideLoading();
         }
     );
 } else {
-    map.setView([49.8, 15.5], 7);
+    map.setView(FALLBACK_VIEW.center, FALLBACK_VIEW.zoom);
     hideLoading();
-}
-
-// =====================
-// USER PANEL
-// =====================
-
-function openUserPanel() {
-    setClass('userPanel', 'open', true);
-    setClass('userPanelOverlay', 'open', true);
-}
-
-function closeUserPanel() {
-    setClass('userPanel', 'open', false);
-    setClass('userPanelOverlay', 'open', false);
 }
 
 // =====================
@@ -577,12 +525,10 @@ function updateActiveFilterBar() {
     const shelter = get('f-shelter');
     const trail = get('f-trail');
     const slope = get('f-slope');
-    const orientation = get('f-orientation');
     const bivakreg = get('f-bivakreg');
 
     const tags = [];
     if (slope) tags.push(`sklon <${slope}°`);
-    if (orientation) tags.push(`orientace ${orientation}`);
     if (trail) tags.push(`od pěšiny do ${trail} m`);
     if (water) tags.push(`pramen do ${water} m`);
     if (shelter) tags.push(`přístřešek do ${shelter} m`);
@@ -620,72 +566,7 @@ function switchTab(tab) {
             closeFilter(); // zavři cokoliv jiného
             toggleFilter();
         }
-    } else if (tab === 'profile') {
-        closeFilter();
-        openUserPanel();
     } else {
         closeFilter();
     }
 }
-
-// =====================
-// MOCKUP HEATMAPA
-// =====================
-
-const mockSpots = [
-    { lat: 50.0869, lng: 17.2316, score: 'green', name: 'Sedlo pod Pradědem', elevation: 1380, slope: 2, orientation: 'J', trail: 120, spring: 200, terrain: 'louka, chráněná kotlina' },
-    { lat: 50.0712, lng: 17.2089, score: 'green', name: 'Louka nad Ovčárnou', elevation: 1250, slope: 4, orientation: 'JV', trail: 80, spring: 350, terrain: 'louka, smíšený les' },
-    { lat: 50.0634, lng: 17.2445, score: 'yellow', name: 'Hrana Velkého Děda', elevation: 1420, slope: 7, orientation: 'Z', trail: 210, spring: 600, terrain: 'skalnatý, exponovaný' },
-    { lat: 50.0923, lng: 17.1987, score: 'green', name: 'Kotlina u Barborky', elevation: 1180, slope: 3, orientation: 'J', trail: 150, spring: 180, terrain: 'les smíšený' },
-    { lat: 50.0556, lng: 17.2234, score: 'yellow', name: 'Svah Petrovy kameny', elevation: 1490, slope: 9, orientation: 'SZ', trail: 340, spring: 800, terrain: 'skalnatý terén' },
-];
-
-const scoreColors = {
-    green: { fill: '#2d6a4f', border: '#52b788', label: 'Ideální' },
-    yellow: { fill: '#d4a017', border: '#ffd166', label: 'Použitelný' },
-    orange: { fill: '#c1603a', border: '#f4845f', label: 'Hraniční' },
-};
-
-let heatSpotMarkers = [];
-
-function renderHeatSpots() {
-    heatSpotMarkers.forEach(m => map.removeLayer(m));
-    heatSpotMarkers = [];
-    mockSpots.forEach(spot => {
-        const colors = scoreColors[spot.score];
-        const zone = L.circle([spot.lat, spot.lng], {
-            radius: 400, fillColor: colors.fill, fillOpacity: 0.25,
-            color: colors.border, weight: 1.5, opacity: 0.6,
-        }).addTo(map);
-        const center = L.circle([spot.lat, spot.lng], {
-            radius: 80, fillColor: colors.fill, fillOpacity: 0.9,
-            color: colors.border, weight: 2, opacity: 1,
-        }).addTo(map);
-        center.on('click', () => openSpotDetail(spot));
-        zone.on('click', () => openSpotDetail(spot));
-        heatSpotMarkers.push(zone, center);
-    });
-}
-
-function openSpotDetail(spot) {
-    const colors = scoreColors[spot.score];
-    const panel = document.getElementById('spot-detail-panel');
-    if (!panel) return;
-
-    document.getElementById('spot-detail-coords').textContent = `${spot.lat.toFixed(4)}°N, ${spot.lng.toFixed(4)}°E`;
-    const scoreEl = document.getElementById('spot-detail-score');
-    scoreEl.textContent = colors.label;
-    scoreEl.style.color = colors.border;
-    document.getElementById('spot-detail-elevation').textContent = spot.elevation + ' m';
-    const slopeEl = document.getElementById('spot-detail-slope');
-    slopeEl.textContent = spot.slope + '° — ' + (spot.slope <= 5 ? 'Rovný terén — ideální' : spot.slope <= 10 ? 'Mírný svah' : 'Strmý svah');
-    slopeEl.style.color = spot.slope <= 5 ? '#52b788' : spot.slope <= 10 ? '#ffd166' : '#f4845f';
-    document.getElementById('spot-detail-orientation').textContent = spot.orientation;
-    document.getElementById('spot-detail-trail').textContent = spot.trail + ' m';
-    document.getElementById('spot-detail-spring').textContent = spot.spring + ' m';
-    document.getElementById('spot-detail-terrain').textContent = spot.terrain;
-
-    panel.classList.add('open');
-}
-
-renderHeatSpots();

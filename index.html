@@ -72,36 +72,12 @@
                 </select>
             </div>
             <div class="filter-group">
-                <label for="f-orientation">Orientace svahu</label>
-                <select id="f-orientation">
-                    <option value="">Vše</option>
-                    <option value="N">Sever</option>
-                    <option value="NE">Severovýchod</option>
-                    <option value="E">Východ</option>
-                    <option value="SE">Jihovýchod</option>
-                    <option value="S">Jih</option>
-                    <option value="SW">Jihozápad</option>
-                    <option value="W">Západ</option>
-                    <option value="NW">Severozápad</option>
-                </select>
-            </div>
-            <div class="filter-group">
                 <label for="f-bivakreg">Podmínky bivaku</label>
                 <select id="f-bivakreg">
                     <option value="">Vše</option>
                     <option value="allowed">Povoleno</option>
                     <option value="restricted">S omezením</option>
                     <option value="forbidden">Zakázáno</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="f-elevation">Nadm. výška (min. m)</label>
-                <input type="number" id="f-elevation" placeholder="např. 800" min="0" max="2500">
-            </div>
-            <div class="filter-group" style="opacity: 0.4;">
-                <label for="f-terrain">Terén</label>
-                <select id="f-terrain" disabled>
-                    <option value="">– již brzy –</option>
                 </select>
             </div>
         </div>
@@ -163,55 +139,6 @@
 
     <div id="map"></div>
 
-    <!-- SPOT DETAIL PANEL -->
-    <div class="spot-detail-panel" id="spot-detail-panel">
-        <div class="spot-detail-header">
-            <div>
-                <div class="spot-detail-coords" id="spot-detail-coords"></div>
-                <span class="spot-detail-type">Bivak</span>
-            </div>
-            <button class="spot-detail-close" onclick="document.getElementById('spot-detail-panel').classList.remove('open')">✕</button>
-        </div>
-        <div class="spot-detail-body">
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Skóre</span>
-                <span id="spot-detail-score"></span>
-            </div>
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Nadmořská výška</span>
-                <span id="spot-detail-elevation"></span>
-            </div>
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Sklon terénu</span>
-                <span id="spot-detail-slope"></span>
-            </div>
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Orientace svahu</span>
-                <span id="spot-detail-orientation"></span>
-            </div>
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Vzdálenost od pěšiny</span>
-                <span id="spot-detail-trail"></span>
-            </div>
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Pramen</span>
-                <span id="spot-detail-spring"></span>
-            </div>
-            <div class="spot-detail-row">
-                <span class="spot-detail-label">Typ terénu</span>
-                <span id="spot-detail-terrain"></span>
-            </div>
-        </div>
-        <div class="spot-detail-legal">
-            <strong>§ CHKO Jeseníky</strong> — Bivakování povoleno. Zákaz otevřeného ohně.<br>
-            <a href="#">Pravidla pro tuto oblast →</a>
-        </div>
-        <div class="spot-detail-actions">
-            <button class="btn-save">♡ Uložit</button>
-            <button class="btn-visited">✓ Navštíveno</button>
-        </div>
-    </div>
-
     <!-- AKTIVNÍ FILTRY LIŠTA (mobil) -->
     <div class="active-filter-bar" id="activeFilterBar" style="display:none;">
         <div class="filter-handle"></div>
@@ -239,13 +166,6 @@
                 <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>
             </svg>
             Počasí
-        </button>
-        <button class="tab-item" id="tab-profile" onclick="switchTab('profile')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-            </svg>
-            Profil
         </button>
     </div>
 
