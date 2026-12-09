@@ -203,6 +203,21 @@ if (locateBtnEl) locateBtnEl.addEventListener('click', locateUser);
 
 let poiMarkers = [];
 
+const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
+
+// Dotaz na Overpass API. Při chybě vrací prázdný výsledek ({ elements: [] }),
+// aby se uživateli zobrazila hláška „nic nenalezeno“ místo rozbité mapy.
+function overpassQuery(query) {
+    return fetch(`${OVERPASS_URL}?data=${encodeURIComponent(query)}`)
+        .then(r => (r.ok ? r.text() : ''))
+        .then(text => (text ? JSON.parse(text) : { elements: [] }))
+        .catch(err => {
+            console.error('Overpass API error:', err);
+            return { elements: [] };
+        });
+}
+
 function clearPOI() {
     poiMarkers.forEach(m => map.removeLayer(m));
     poiMarkers = [];
@@ -226,13 +241,10 @@ function fetchPOI(lat, lng, radiusM) {
         );
         out body;
     `;
-    fetch(`/api/overpass/?query=${encodeURIComponent(query)}`)
-        .then(r => r.json())
-        .then(data => {
-            renderPOIElements(data.elements);
-            if (data.elements.length === 0) showNoResults();
-        })
-        .catch(err => console.error('Overpass API error:', err));
+    overpassQuery(query).then(data => {
+        renderPOIElements(data.elements);
+        if (data.elements.length === 0) showNoResults();
+    });
 }
 
 function fetchPOIFiltered(lat, lng, waterRadius, shelterRadius) {
@@ -254,13 +266,10 @@ function fetchPOIFiltered(lat, lng, waterRadius, shelterRadius) {
     }
     if (queryParts.length === 0) return;
     const query = `[out:json][timeout:25];\n(\n${queryParts.join('\n')}\n);\nout body;`;
-    fetch(`/api/overpass/?query=${encodeURIComponent(query)}`)
-        .then(r => r.json())
-        .then(data => {
-            renderPOIElements(data.elements);
-            if (data.elements.length === 0) showNoResults();
-        })
-        .catch(err => console.error('Overpass API error:', err));
+    overpassQuery(query).then(data => {
+        renderPOIElements(data.elements);
+        if (data.elements.length === 0) showNoResults();
+    });
 }
 
 function renderPOIElements(elements) {
@@ -329,9 +338,17 @@ function getTypeName(type) {
 }
 
 function fetchWeather(lat, lng, popupElement) {
-    fetch(`/api/weather/?lat=${lat}&lng=${lng}`)
+    const params = new URLSearchParams({
+        latitude: lat,
+        longitude: lng,
+        hourly: 'temperature_2m,precipitation,windspeed_10m,winddirection_10m,weathercode',
+        forecast_days: 1,
+        timezone: 'Europe/Prague',
+    });
+    fetch(`${OPEN_METEO_URL}?${params}`)
         .then(r => r.json())
         .then(data => {
+            if (!data.hourly) throw new Error(data.reason || 'chybí hodinová předpověď');
             const now = new Date();
             const hours = data.hourly;
             const times = hours.time;
@@ -519,8 +536,7 @@ function loadRescueStations() {
         );
         out body;
     `;
-    fetch(`/api/overpass/?query=${encodeURIComponent(query)}`)
-        .then(r => r.json())
+    overpassQuery(query)
         .then(data => {
             data.elements.forEach(el => {
                 const marker = L.circleMarker([el.lat, el.lon], {
