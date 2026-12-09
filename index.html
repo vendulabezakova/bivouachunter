@@ -1,4 +1,3 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -7,7 +6,7 @@
     <title>BivouacHunter</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <link rel="stylesheet" href="{% static 'spots/css/main.css' %}">
+    <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
@@ -28,58 +27,7 @@
                 <span class="arrow">▾</span>
             </button>
         </div>
-        <div class="nav-right">
-            {% if user.is_authenticated %}
-                <div class="user-badge desktop-only">
-                    <div class="user-avatar">{{ user.email|slice:":1"|upper }}</div>
-                    <span class="user-email">{{ user.email }}</span>
-                </div>
-                <a href="{% url 'custom_logout' %}" class="btn-login desktop-only">Odhlásit</a>
-                <div class="user-avatar mobile-only" onclick="openUserPanel()">{{ user.email|slice:":1"|upper }}</div>
-            {% else %}
-                <a href="{% url 'account_login' %}" class="btn-login desktop-only">Přihlásit</a>
-                <a href="{% url 'account_signup' %}" class="btn-register desktop-only">Registrovat</a>
-                <div class="user-avatar-guest mobile-only" onclick="openUserPanel()">👤</div>
-            {% endif %}
-        </div>
-
-        <!-- USER PANEL OVERLAY -->
-        <div class="user-panel-overlay" id="userPanelOverlay" onclick="closeUserPanel()"></div>
-        <div class="user-panel" id="userPanel">
-            {% if user.is_authenticated %}
-                <div class="user-panel-header">
-                    <div class="user-panel-avatar">{{ user.email|slice:":1"|upper }}</div>
-                    <div class="user-panel-email">{{ user.email }}</div>
-                </div>
-                <div class="user-panel-menu">
-                    <a href="#" class="user-panel-item coming-soon-item">
-                        Moje spoty
-                        <span class="soon-tag">brzy</span>
-                    </a>
-                    <a href="#" class="user-panel-item coming-soon-item">
-                        Nastavení
-                        <span class="soon-tag">brzy</span>
-                    </a>
-                    <a href="{% url 'custom_logout' %}" class="user-panel-item logout-item">
-                        Odhlásit se
-                    </a>
-                </div>
-            {% else %}
-                <div class="user-panel-header">
-                    <div class="user-panel-avatar">👤</div>
-                    <div class="user-panel-email">Nejsi přihlášen</div>
-                </div>
-                <div class="user-panel-menu">
-                    <a href="{% url 'account_login' %}" class="user-panel-item">
-                        Přihlásit se
-                    </a>
-                    <a href="{% url 'account_signup' %}" class="user-panel-item">
-                        Registrovat se
-                    </a>
-                </div>
-            {% endif %}
-            <button class="user-panel-close" onclick="closeUserPanel()">Zavřít</button>
-        </div>
+        <div class="nav-right"></div>
     </nav>
 
     <!-- FILTER DROPDOWN -->
@@ -320,11 +268,8 @@
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        const MAPY_CZ_API_KEY = '{{ mapy_cz_api_key }}';
-        const SPOTS_DATA = {{ spots_json|safe }};
-    </script>
-    <script src="{% static 'spots/js/map.js' %}"></script>
+    <script src="js/config.js"></script>
+    <script src="js/map.js"></script>
 
 </body>
 </html>
