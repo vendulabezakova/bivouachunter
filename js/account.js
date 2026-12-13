@@ -41,7 +41,7 @@ function renderAccountUI(user) {
         <button type="button" class="btn-login" onclick="logout()">Odhlásit</button>
     `;
     mobileAuth.innerHTML = `
-        <button type="button" class="user-avatar map-corner-avatar" onclick="openUserPanel()" title="Účet">${initial}</button>
+        <button type="button" class="user-avatar map-corner-avatar" onclick="openUserPanel()" title="Účet" aria-label="Účet ${email}">${initial}</button>
     `;
     panel.innerHTML = `
         <div class="user-panel-header">
