@@ -15,14 +15,16 @@ BivouacHunter je odpovědí na obojí. Namísto sdílení *instafriendly* souřa
 
 ## Co aplikace umí
 
-BivouacHunter je teď **čistě statický web** (HTML, CSS, JavaScript) bez backendu. Běží na GitHub Pages a data si stahuje přímo z veřejných API.
+BivouacHunter je **čistě statický web** (HTML, CSS, JavaScript) bez vlastního serveru. Běží na GitHub Pages, data si stahuje přímo z veřejných API a účty a uložená místa drží Supabase.
 
 - 🗺️ **Turistická mapa** – podklad Mapy.cz s turistickými značkami, volitelně vrstevnice z OpenTopoMap
 - 📍 **Automatická geolokace** – mapa se zazoomuje na tvou polohu; když polohu nepovolíš, ukáže Beskydy
 - 🔍 **Hledání v okolí** – přístřešky a zdroje vody z OpenStreetMap na viditelné ploše mapy („Hledat v této oblasti“)
 - 🚑 **Stanice horské služby** – volitelná vrstva
 - 🌤️ **Počasí v popupu** – předpověď na 12 h pro každé místo (teplota, vítr, srážky)
-- 🔒 **Anonymita** – žádné účty, žádné sociální prvky, žádný vlastní server
+- 👤 **Účet** – registrace e-mailem a heslem nebo přes Google (Supabase Auth); mapa jde používat i bez přihlášení
+- ⭐ **Moje místa** – přihlášený si uloží místo s poznámkou; místa vidí jen on, na mapě mají vlastní vrstvu
+- 🔒 **Soukromí** – žádné sociální prvky, žádné sdílení souřadnic
 - 📱 **Mobilní design** – optimalizováno pro použití v terénu
 
 ---
@@ -34,7 +36,7 @@ BivouacHunter je teď **čistě statický web** (HTML, CSS, JavaScript) bez back
 - **Geodata:** Overpass API (OpenStreetMap), volané přímo z prohlížeče
 - **Počasí:** Open-Meteo API, volané přímo z prohlížeče
 - **Hosting:** GitHub Pages
-- **Účty (plánováno):** Supabase
+- **Účty a data:** Supabase (Auth + Postgres s RLS), supabase-js z CDN jsdelivr
 
 ---
 
@@ -42,10 +44,17 @@ BivouacHunter je teď **čistě statický web** (HTML, CSS, JavaScript) bez back
 
 ```
 index.html            stránka s mapou
+login.html            přihlášení
+signup.html           registrace
 css/main.css          styly
-js/config.js          konfigurace (API klíč k Mapy.cz)
+js/config.js          konfigurace (klíč k Mapy.cz, Supabase URL a publishable klíč)
 js/config.example.js  vzor konfigurace
+js/auth.js            Supabase Auth: registrace, přihlášení, Google, odhlášení
+js/auth-page.js       formuláře na login.html a signup.html
+js/account.js         tlačítko Přihlásit / uživatelský panel na mapě
 js/map.js             logika mapy, Overpass, počasí
+js/places.js          Moje místa (tabulka saved_places)
+supabase/schema.sql   tabulka saved_places a pravidla RLS
 img/                  obrázky
 ```
 
@@ -64,6 +73,27 @@ Podklad mapy potřebuje API klíč k Mapy.cz.
 3. Klíč je ve statickém webu vždy veřejně vidět. V administraci Mapy.cz ho proto omez jen na svoje domény (např. `tvuj-ucet.github.io` a `localhost`).
 
 Bez klíče se stránka načte, ale podkladová mapa zůstane prázdná.
+
+---
+
+## Supabase (účty a Moje místa)
+
+1. Založ projekt na [supabase.com](https://supabase.com/).
+2. **Tabulka:** v *SQL Editoru* spusť celý soubor `supabase/schema.sql`. Vytvoří tabulku `saved_places` a pravidla RLS (každý vidí a maže jen svoje místa).
+3. **Klíče:** z *Project Settings → API Keys* zkopíruj *Project URL* a *Publishable key* (`sb_publishable_…`, u starších projektů *anon public*) do `js/config.js`:
+   ```js
+   const SUPABASE_URL = 'https://abcdefgh.supabase.co';
+   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_…';
+   ```
+   **Nikdy** sem nedávej *secret* ani *service_role* klíč – obchází RLS.
+4. **Adresy:** v *Authentication → URL Configuration* nastav
+   - *Site URL*: `https://tvuj-ucet.github.io/bivouachunter/`
+   - *Redirect URLs*: `http://localhost:8000/**` a `https://tvuj-ucet.github.io/bivouachunter/**`
+
+   Aplikace skládá adresu pro návrat (po potvrzení e-mailu i po Googlu) z aktuální stránky, takže funguje na obou.
+5. **Google:** v *Authentication → Sign In / Providers → Google* zapni poskytovatele a vlož *Client ID* a *Client secret* z Google Cloud Console (*APIs & Services → Credentials → OAuth client ID*, typ *Web application*). Jako *Authorized redirect URI* v Googlu zadej `https://abcdefgh.supabase.co/auth/v1/callback` (přesnou adresu ukazuje Supabase u poskytovatele Google).
+
+Bez vyplněných údajů k Supabase mapa funguje dál, jen přihlášení hlásí, že není nastavené.
 
 ---
 
@@ -94,13 +124,14 @@ Projekt je ve fázi aktivního vývoje (MVP). Původní Django backend byl nahra
 - Automatická geolokace při načtení (záložní pohled na Beskydy)
 - Hledání přístřešků a pramenů přes Overpass API (OSM)
 - Tlačítko „Hledat v této oblasti“ po pohybu mapou
+- Účty přes Supabase (e-mail + heslo, Google)
+- Moje místa – uložení s poznámkou, seznam, vlastní vrstva, mazání
 - Filtrační panel – zdroj vody, přístřešek
 - Výběr vrstev – vrstevnice, stanice horské služby
 - Počasí v popupu – teplota, vítr se směrem, srážky na 12 h
 - Responzivní design pro mobil
 
 ### Plánováno 🔜
-- Účty přes Supabase a privátní spoty pro přihlášeného uživatele
 - Heatmapa vhodných míst z DMT/lidarových dat
 - Analýza terénu – sklon a orientace svahu
 - Zakázané zóny (NP, rezervace) z AOPK dat
