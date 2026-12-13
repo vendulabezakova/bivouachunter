@@ -62,37 +62,48 @@ function closeFilter() {
 }
 
 function resetFilters() {
-    ['f-water', 'f-shelter', 'f-trail', 'f-slope', 'f-bivakreg'].forEach(id => {
+    ['f-water', 'f-shelter', 'f-camp', 'f-trail', 'f-slope', 'f-bivakreg'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
     updateFilterBtn(0);
     updateActiveFilterBar();
     closeFilter();
-    clearPOI();
+    poiFilter = null;
+    refreshPoi();
+}
+
+// Filtr typů míst: zúžení nad načtenými daty. Když je vybraný aspoň jeden typ,
+// ukážou se jen vybrané typy v okruhu kolem středu mapy (okruh podle výřezu).
+function selectedPoiTypes() {
+    const types = new Set();
+    if (document.getElementById('f-water').value) types.add('water');
+    if (document.getElementById('f-shelter').value) types.add('shelter');
+    if (document.getElementById('f-camp').value) types.add('camp');
+    return types;
+}
+
+function viewRadiusM() {
+    const bounds = map.getBounds();
+    const ne = bounds.getNorthEast();
+    const sw = bounds.getSouthWest();
+    return Math.max(Math.abs(ne.lat - sw.lat), Math.abs(ne.lng - sw.lng)) * 55000;
+}
+
+// Nastaví filtr podle formuláře a aktuálního výřezu mapy a překreslí místa.
+function filterPoiAroundCenter() {
+    const types = selectedPoiTypes();
+    poiFilter = types.size > 0
+        ? { types, center: map.getCenter(), radiusM: viewRadiusM() }
+        : null;
+    const shown = refreshPoi();
+    if (poiFilter && shown === 0) showNoResults();
 }
 
 function applyFilters() {
-    const water = document.getElementById('f-water').value;
-    const shelter = document.getElementById('f-shelter').value;
-
-    const count = [water, shelter].filter(Boolean).length;
-    updateFilterBtn(count);
+    updateFilterBtn(selectedPoiTypes().size);
     closeFilter();
-
-    if (water || shelter) {
-        const center = map.getCenter();
-        const bounds = map.getBounds();
-        const ne = bounds.getNorthEast();
-        const sw = bounds.getSouthWest();
-        const latDiff = Math.abs(ne.lat - sw.lat);
-        const lngDiff = Math.abs(ne.lng - sw.lng);
-        const radiusM = Math.max(latDiff, lngDiff) * 55000;
-        fetchPOIFiltered(center.lat, center.lng, water ? radiusM : 0, shelter ? radiusM : 0);
-    } else {
-        clearPOI();
-    }
-
+    filterPoiAroundCenter();
     updateActiveFilterBar();
 }
 
@@ -168,22 +179,8 @@ if (locateBtnEl) locateBtnEl.addEventListener('click', locateUser);
 // OVERPASS API
 // =====================
 
-let poiMarkers = [];
 
-const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
-
-// Dotaz na Overpass API. Při chybě vrací prázdný výsledek ({ elements: [] }),
-// aby se uživateli zobrazila hláška „nic nenalezeno“ místo rozbité mapy.
-function overpassQuery(query) {
-    return fetch(`${OVERPASS_URL}?data=${encodeURIComponent(query)}`)
-        .then(r => (r.ok ? r.text() : ''))
-        .then(text => (text ? JSON.parse(text) : { elements: [] }))
-        .catch(err => {
-            console.error('Overpass API error:', err);
-            return { elements: [] };
-        });
-}
 
 // =====================
 // ZNAČKY A SHLUKY
@@ -255,99 +252,115 @@ const poiCluster = L.markerClusterGroup({
     iconCreateFunction: clusterIcon,
 }).addTo(map);
 
-function clearPOI() {
-    poiCluster.removeLayers(poiMarkers);
-    poiMarkers = [];
+// =====================
+// MÍSTA Z LOKÁLNÍCH DAT (data/beskydy-poi.geojson, viz scripts/fetch_poi.py)
+// =====================
+
+const POI_DATA_URL = 'data/beskydy-poi.geojson';
+// typ v datech → kategorie značky
+const DATA_TYPE_TO_CATEGORY = { voda: 'water', pristresek: 'shelter', kemp: 'camp', horska_sluzba: 'rescue' };
+
+let allPoi = [];        // { marker, category, latlng }
+let poiFilter = null;   // null = vše, jinak { types, center, radiusM }
+let rescueVisible = false;
+let dataBounds = null;  // oblast, kterou data pokrývají (bbox z metadat)
+
+function poiMatchesFilter(p) {
+    if (p.category === 'rescue') return rescueVisible; // vrstva, ne filtr
+    if (!poiFilter) return true;
+    return poiFilter.types.has(p.category) && map.distance(poiFilter.center, p.latlng) <= poiFilter.radiusM;
 }
 
-function fetchPOI(lat, lng, radiusM) {
-    clearPOI();
-    const query = `
-        [out:json][timeout:25];
-        (
-            node["tourism"="lean_to"](around:${radiusM},${lat},${lng});
-            node["tourism"="wilderness_hut"](around:${radiusM},${lat},${lng});
-            node["tourism"="alpine_hut"](around:${radiusM},${lat},${lng});
-            node["amenity"="shelter"]["shelter_type"="lean_to"](around:${radiusM},${lat},${lng});
-            node["amenity"="shelter"]["shelter_type"="basic_hut"](around:${radiusM},${lat},${lng});
-            node["amenity"="shelter"]["shelter_type"="weather_shelter"](around:${radiusM},${lat},${lng});
-            node["amenity"="shelter"]["shelter_type"="picnic_shelter"](around:${radiusM},${lat},${lng});
-            node["amenity"="shelter"][!"shelter_type"](around:${radiusM},${lat},${lng});
-            node["natural"="spring"](around:${radiusM},${lat},${lng});
-            node["amenity"="drinking_water"]["drinking_water"!="no"](around:${radiusM},${lat},${lng});
-        );
-        out body;
+// Překreslí shluky podle filtru a vrstvy horské služby. Vrací počet
+// zobrazených míst (bez horské služby).
+function refreshPoi() {
+    const visible = allPoi.filter(poiMatchesFilter);
+    poiCluster.clearLayers();
+    poiCluster.addLayers(visible.map(p => p.marker));
+    return visible.filter(p => p.category !== 'rescue').length;
+}
+
+function poiPopupContent(props, category, lat, lng) {
+    const t = POI_TYPES[category];
+    const osmType = props.tourism || props.amenity || props.natural || props.emergency;
+    const el = document.createElement('div');
+    el.style.minWidth = '260px';
+    el.innerHTML = `
+        <strong><span style="color:${t.color}">${icon(t.icon, 'icon-inline')}</span> ${escapeHtml(props.name || t.label)}</strong><br>
+        <span style="font-size:12px; color:#7aada0;">${escapeHtml(getTypeName(osmType))}</span>
+        <div class="popup-weather"><div style="font-size:11px; color:#4a7a6e; margin-top:4px;">⏳ Načítám počasí...</div></div>
+        <div class="popup-save"></div>
     `;
-    overpassQuery(query).then(data => {
-        renderPOIElements(data.elements);
-        if (data.elements.length === 0) showNoResults();
-    });
+    return el;
 }
 
-function fetchPOIFiltered(lat, lng, waterRadius, shelterRadius) {
-    clearPOI();
-    const queryParts = [];
-    if (waterRadius > 0) {
-        queryParts.push(`node["natural"="spring"](around:${waterRadius},${lat},${lng});`);
-        queryParts.push(`node["amenity"="drinking_water"]["drinking_water"!="no"](around:${waterRadius},${lat},${lng});`);
-    }
-    if (shelterRadius > 0) {
-        queryParts.push(`node["tourism"="lean_to"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["tourism"="wilderness_hut"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["tourism"="alpine_hut"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["amenity"="shelter"]["shelter_type"="lean_to"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["amenity"="shelter"]["shelter_type"="basic_hut"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["amenity"="shelter"]["shelter_type"="weather_shelter"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["amenity"="shelter"]["shelter_type"="picnic_shelter"](around:${shelterRadius},${lat},${lng});`);
-        queryParts.push(`node["amenity"="shelter"][!"shelter_type"](around:${shelterRadius},${lat},${lng});`);
-    }
-    if (queryParts.length === 0) return;
-    const query = `[out:json][timeout:25];\n(\n${queryParts.join('\n')}\n);\nout body;`;
-    overpassQuery(query).then(data => {
-        renderPOIElements(data.elements);
-        if (data.elements.length === 0) showNoResults();
-    });
-}
+function createPoiFromFeature(feature) {
+    const props = feature.properties || {};
+    const category = DATA_TYPE_TO_CATEGORY[props.type];
+    if (!category || !feature.geometry || feature.geometry.type !== 'Point') return null;
+    const [lng, lat] = feature.geometry.coordinates;
+    const marker = createPoiMarker(lat, lng, category, props.name);
 
-function renderPOIElements(elements) {
-    const markers = elements.map(el => {
-        const type = el.tags.tourism || el.tags.amenity || el.tags.natural;
-        const category = poiCategory(type);
-        const t = POI_TYPES[category];
-        const name = el.tags.name || t.label;
-
-        const marker = createPoiMarker(el.lat, el.lon, category, el.tags.name);
-
-        const popupContent = document.createElement('div');
-        popupContent.style.minWidth = '260px';
-        popupContent.innerHTML = `
-            <strong><span style="color:${t.color}">${icon(t.icon, 'icon-inline')}</span> ${escapeHtml(name)}</strong><br>
-            <span style="font-size:12px; color:#7aada0;">${getTypeName(type)}</span>
-            <div class="popup-weather"><div style="font-size:11px; color:#4a7a6e; margin-top:4px;">⏳ Načítám počasí...</div></div>
-            <div class="popup-save"></div>
-        `;
-        const weatherSlot = popupContent.querySelector('.popup-weather');
-        const saveSlot = popupContent.querySelector('.popup-save');
-
-        // Nahoře nechat místo pro tlačítko „Hledat v této oblasti“ a účet
-        marker.bindPopup(L.popup({ autoPanPaddingTopLeft: [10, 84] }).setContent(popupContent));
-        marker.on('popupopen', function() {
-            // Počasí popup zvětší → přepočítat polohu a případně posunout mapu
-            fetchWeather(el.lat, el.lon, weatherSlot).then(() => {
-                const popup = marker.getPopup();
-                if (popup && popup.isOpen()) popup.update();
-            });
-            // „Uložit místo“ jen pro přihlášené (js/places.js)
-            if (typeof renderSaveForm === 'function') {
-                renderSaveForm(saveSlot, el.lat, el.lon, el.tags.name || '');
-                marker.getPopup().update();
-            }
+    // Obsah popupu se vytvoří až při prvním otevření (míst je přes tisíc)
+    let weatherSlot = null;
+    let saveSlot = null;
+    // Nahoře nechat místo pro tlačítko „Hledat v této oblasti“ a účet
+    marker.bindPopup(L.popup({ autoPanPaddingTopLeft: [10, 84] }));
+    marker.on('popupopen', function() {
+        const popup = marker.getPopup();
+        if (!weatherSlot) {
+            const content = poiPopupContent(props, category, lat, lng);
+            weatherSlot = content.querySelector('.popup-weather');
+            saveSlot = content.querySelector('.popup-save');
+            popup.setContent(content);
+        }
+        // Počasí popup zvětší → přepočítat polohu a případně posunout mapu
+        fetchWeather(lat, lng, weatherSlot).then(() => {
+            if (popup.isOpen()) popup.update();
         });
-        return marker;
+        // „Uložit místo“ jen pro přihlášené (js/places.js)
+        if (typeof renderSaveForm === 'function' && category !== 'rescue') {
+            renderSaveForm(saveSlot, lat, lng, props.name || '');
+            popup.update();
+        }
     });
-    poiMarkers.push(...markers);
-    poiCluster.addLayers(markers);
+    return { marker, category, latlng: L.latLng(lat, lng) };
 }
+
+function loadPoiData() {
+    return fetch(POI_DATA_URL)
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
+        .then(geojson => {
+            allPoi = (geojson.features || []).map(createPoiFromFeature).filter(Boolean);
+            const bbox = geojson.metadata && geojson.metadata.bbox;
+            if (bbox) dataBounds = L.latLngBounds([bbox.south, bbox.west], [bbox.north, bbox.east]);
+            refreshPoi();
+            updateCoverageHint();
+        })
+        .catch(err => console.error('Načtení míst (data/beskydy-poi.geojson) se nepovedlo:', err));
+}
+
+// =====================
+// POKRYTÍ DAT
+// =====================
+
+function isOutsideData() {
+    return Boolean(dataBounds) && !dataBounds.contains(map.getCenter());
+}
+
+function updateCoverageHint() {
+    const hint = document.getElementById('coverageHint');
+    if (hint) hint.hidden = !isOutsideData();
+}
+
+function goToBeskydy() {
+    map.setView(FALLBACK_VIEW.center, FALLBACK_VIEW.zoom);
+}
+
+map.on('moveend', updateCoverageHint);
 
 // =====================
 // POČASÍ
@@ -379,6 +392,9 @@ function getTypeName(type) {
         shelter: 'Přístřešek',
         spring: 'Pramen',
         drinking_water: 'Pitná voda',
+        camp_site: 'Kemp',
+        mountain_rescue: 'Horská služba',
+        rescue_station: 'Záchranná stanice',
     };
     return names[type] || type;
 }
@@ -437,6 +453,7 @@ function fetchWeather(lat, lng, popupElement) {
 // =====================
 
 function showNoResults() {
+    if (isOutsideData()) return;
     const msg = document.createElement('div');
     msg.innerHTML = `${icon('search', 'icon-inline')} V okolí nic nenalezeno`;
     // Na mobilu tab bar má 64px, přidáme rezervu
@@ -498,16 +515,8 @@ map.on('moveend', function() {
     document.body.appendChild(searchBtn);
 
     searchBtn.addEventListener('click', function() {
-        const center = map.getCenter();
-        const water = document.getElementById('f-water').value;
-        const shelter = document.getElementById('f-shelter').value;
-        if (water || shelter) {
-            const bounds = map.getBounds();
-            const ne = bounds.getNorthEast();
-            const sw = bounds.getSouthWest();
-            const radiusM = Math.max(Math.abs(ne.lat - sw.lat), Math.abs(ne.lng - sw.lng)) * 55000;
-            fetchPOIFiltered(center.lat, center.lng, water ? radiusM : 0, shelter ? radiusM : 0);
-        }
+        // S aktivním filtrem přepočítat okruh kolem nového středu
+        if (selectedPoiTypes().size > 0) filterPoiAroundCenter();
         searchBtn.remove();
         searchBtn = null;
     });
@@ -526,6 +535,9 @@ function hideLoading() {
 }
 
 window.addEventListener('load', function() { locateUser(); });
+
+// Místa načíst, až má mapa výřez (po geolokaci nebo záložním pohledu)
+map.whenReady(loadPoiData);
 
 if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
@@ -553,37 +565,6 @@ const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
     opacity: 0.6
 });
 
-// Stanice horské služby jsou ve stejné skupině shluků jako ostatní místa;
-// vrstva se zapíná přidáním/odebráním jejich značek.
-let rescueMarkers = [];
-let rescueVisible = false;
-let rescueLoaded = false;
-
-function loadRescueStations() {
-    if (rescueLoaded) return;
-    rescueLoaded = true;
-    const center = map.getCenter();
-    const query = `
-        [out:json][timeout:25];
-        (
-            node["emergency"="mountain_rescue"](around:100000,${center.lat},${center.lng});
-            node["emergency"="rescue_station"](around:100000,${center.lat},${center.lng});
-        );
-        out body;
-    `;
-    overpassQuery(query)
-        .then(data => {
-            const t = POI_TYPES.rescue;
-            rescueMarkers = data.elements.map(el => {
-                const marker = createPoiMarker(el.lat, el.lon, 'rescue', el.tags.name);
-                marker.bindPopup(`<strong><span style="color:${t.color}">${icon(t.icon, 'icon-inline')}</span> ${escapeHtml(el.tags.name || t.label)}</strong><br><span style="font-size:12px;color:#7aada0;">Horská záchranná služba</span>`);
-                return marker;
-            });
-            if (rescueVisible) poiCluster.addLayers(rescueMarkers);
-        })
-        .catch(err => console.error('Rescue stations error:', err));
-}
-
 function toggleLayer(name) {
     if (name === 'topo') {
         map.hasLayer(topoLayer) ? map.removeLayer(topoLayer) : map.addLayer(topoLayer);
@@ -592,13 +573,9 @@ function toggleLayer(name) {
         setMyPlacesVisible(!map.hasLayer(myPlacesLayer));
     }
     if (name === 'rescue') {
+        // Stanice horské služby jsou v datech; vrstva je jen zobrazí/schová
         rescueVisible = !rescueVisible;
-        if (rescueVisible) {
-            loadRescueStations();
-            poiCluster.addLayers(rescueMarkers);
-        } else {
-            poiCluster.removeLayers(rescueMarkers);
-        }
+        refreshPoi();
     }
 }
 
@@ -613,6 +590,7 @@ function updateActiveFilterBar() {
     const get = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
     const water = get('f-water');
     const shelter = get('f-shelter');
+    const camp = get('f-camp');
     const trail = get('f-trail');
     const slope = get('f-slope');
     const bivakreg = get('f-bivakreg');
@@ -622,6 +600,7 @@ function updateActiveFilterBar() {
     if (trail) tags.push(`od pěšiny do ${trail} m`);
     if (water) tags.push(`pramen do ${water} m`);
     if (shelter) tags.push(`přístřešek do ${shelter} m`);
+    if (camp) tags.push(`kemp do ${camp} m`);
     if (bivakreg === 'allowed') tags.push('bivak povolen');
     if (bivakreg === 'restricted') tags.push('bivak s omezením');
 

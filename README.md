@@ -19,8 +19,8 @@ BivouacHunter je **čistě statický web** (HTML, CSS, JavaScript) bez vlastníh
 
 - 🗺️ **Turistická mapa** – podklad Mapy.cz s turistickými značkami, volitelně vrstevnice z OpenTopoMap
 - 📍 **Automatická geolokace** – mapa se zazoomuje na tvou polohu; když polohu nepovolíš, ukáže Beskydy
-- 🔍 **Hledání v okolí** – přístřešky a zdroje vody z OpenStreetMap na viditelné ploše mapy („Hledat v této oblasti“)
-- 🚑 **Stanice horské služby** – volitelná vrstva
+- 🏕️ **Místa v Beskydech** – přístřešky, zdroje vody a kempy z OpenStreetMap, uložené v projektu a zobrazené hned po načtení (seskupené do shluků); filtr je zúží na vybrané typy v okolí středu mapy
+- ⛑️ **Stanice horské služby** – volitelná vrstva
 - 🌤️ **Počasí v popupu** – předpověď na 12 h pro každé místo (teplota, vítr, srážky)
 - 👤 **Účet** – registrace e-mailem a heslem nebo přes Google (Supabase Auth); mapa jde používat i bez přihlášení
 - ⭐ **Moje místa** – přihlášený si uloží místo s poznámkou; místa vidí jen on, na mapě mají vlastní vrstvu
@@ -33,7 +33,7 @@ BivouacHunter je **čistě statický web** (HTML, CSS, JavaScript) bez vlastníh
 
 - **Frontend:** HTML, CSS, JavaScript (bez build kroku)
 - **Mapa:** Leaflet.js + Mapy.cz API, OpenTopoMap
-- **Geodata:** Overpass API (OpenStreetMap), volané přímo z prohlížeče
+- **Geodata:** OpenStreetMap, předem stažené z Overpass API do `data/` (skript `scripts/fetch_poi.py`); v prohlížeči se Overpass nevolá
 - **Počasí:** Open-Meteo API, volané přímo z prohlížeče
 - **Hosting:** GitHub Pages
 - **Účty a data:** Supabase (Auth + Postgres s RLS), supabase-js z CDN jsdelivr
@@ -52,7 +52,7 @@ js/config.example.js  vzor konfigurace
 js/auth.js            Supabase Auth: registrace, přihlášení, Google, odhlášení
 js/auth-page.js       formuláře na login.html a signup.html
 js/account.js         tlačítko Přihlásit / uživatelský panel na mapě
-js/map.js             logika mapy, Overpass, počasí
+js/map.js             logika mapy, místa z data/, filtry, počasí
 js/places.js          Moje místa (tabulka saved_places)
 js/icons.js           ikony Tabler vložené inline (generuje tools/build-icons.py)
 data/                 místa v Beskydech z OpenStreetMap (GeoJSON + metadata)
@@ -123,7 +123,7 @@ Stačí libovolný statický server, například ten vestavěný v Pythonu:
 python3 -m http.server 8000
 ```
 
-Pak otevři <http://localhost:8000>. Geolokace v prohlížeči funguje jen na `localhost` nebo přes HTTPS, ne při otevření souboru přes `file://`.
+Pak otevři <http://localhost:8000>. Python server nezakazuje ukládání do cache, takže po změně JS nebo CSS obnov stránku natvrdo (Ctrl+Shift+R). Geolokace v prohlížeči funguje jen na `localhost` nebo přes HTTPS, ne při otevření souboru přes `file://`.
 
 ---
 
@@ -140,11 +140,11 @@ Projekt je ve fázi aktivního vývoje (MVP). Původní Django backend byl nahra
 ### Hotovo ✅
 - Interaktivní mapa s turistickým podkladem Mapy.cz
 - Automatická geolokace při načtení (záložní pohled na Beskydy)
-- Hledání přístřešků a pramenů přes Overpass API (OSM)
+- Přístřešky, prameny, kempy a horská služba v Beskydech z lokálních dat (OSM), shluky značek
 - Tlačítko „Hledat v této oblasti“ po pohybu mapou
 - Účty přes Supabase (e-mail + heslo, Google)
 - Moje místa – uložení s poznámkou, seznam, vlastní vrstva, mazání
-- Filtrační panel – zdroj vody, přístřešek
+- Filtrační panel – zdroj vody, přístřešek, kemp
 - Výběr vrstev – vrstevnice, stanice horské služby
 - Počasí v popupu – teplota, vítr se směrem, srážky na 12 h
 - Responzivní design pro mobil

@@ -1208,3 +1208,46 @@ a.btn-login { text-decoration: none; display: inline-block; }
 @media (max-width: 768px) {
     body.has-filter-bar .map-floating-btns { bottom: 148px; }
 }
+
+/* =====================
+   HLÁŠKA: MAPA MIMO OBLAST DAT
+   ===================== */
+.coverage-hint {
+    position: fixed;
+    left: 16px;
+    bottom: 32px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 14px;
+    background: rgba(28, 43, 39, 0.92);
+    border: 0.5px solid #2e4a42;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #a0cdc5;
+    font-family: 'Nunito', sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.coverage-hint[hidden] { display: none; }
+
+.coverage-hint button {
+    padding: 5px 12px;
+    background: transparent;
+    border: 0.5px solid #1a6b57;
+    border-radius: 14px;
+    color: #c8e8e2;
+    font-size: 13px;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.coverage-hint button:hover { background: #1a6b5730; }
+
+@media (max-width: 768px) {
+    /* nad tab barem, vlevo od plovoucích tlačítek */
+    .coverage-hint { left: 12px; right: 72px; bottom: 76px; justify-content: space-between; }
+    body.has-filter-bar .coverage-hint { bottom: 145px; }
+}

@@ -61,6 +61,15 @@
                 </select>
             </div>
             <div class="filter-group">
+                <label for="f-camp">Kemp</label>
+                <select id="f-camp">
+                    <option value="">Vše</option>
+                    <option value="500">do 500 m</option>
+                    <option value="1000">do 1 km</option>
+                    <option value="2000">do 2 km</option>
+                </select>
+            </div>
+            <div class="filter-group">
                 <label for="f-trail">Od pěšiny</label>
                 <select id="f-trail">
                     <option value="">Vše</option>
@@ -152,6 +161,12 @@
     </div>
 
     <div id="map"></div>
+
+    <!-- HLÁŠKA: MAPA MIMO OBLAST DAT -->
+    <div class="coverage-hint" id="coverageHint" role="status" hidden>
+        <span>Data zatím pokrývají jen Beskydy.</span>
+        <button type="button" onclick="goToBeskydy()">Zpět do Beskyd</button>
+    </div>
 
     <!-- MOJE MÍSTA (jen pro přihlášené) -->
     <div class="places-panel" id="placesPanel">
