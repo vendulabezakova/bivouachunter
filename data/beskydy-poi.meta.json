@@ -1,0 +1,19 @@
+{
+  "downloaded_at": "2026-12-13T18:40:27+00:00",
+  "osm_base": "2026-12-13T18:38:19Z",
+  "bbox": {
+    "south": 49.25,
+    "west": 17.85,
+    "north": 49.8,
+    "east": 18.95
+  },
+  "counts": {
+    "pristresek": 501,
+    "voda": 673,
+    "horska_sluzba": 5,
+    "kemp": 0
+  },
+  "total": 1179,
+  "note": "kemp: aplikace pro kempy zatím nemá žádný dotaz, proto se nestahují.",
+  "attribution": "© přispěvatelé OpenStreetMap (ODbL), https://www.openstreetmap.org/copyright"
+}
