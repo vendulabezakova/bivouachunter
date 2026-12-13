@@ -984,3 +984,36 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     /* SPOT DETAIL PANEL — nad tab barem */
     .spot-detail-panel { bottom: 64px; }
 }
+/* =====================
+   PŘIHLÁŠENÍ NA MAPĚ
+   ===================== */
+a.btn-login { text-decoration: none; display: inline-block; }
+
+.map-auth-corner { display: none; }
+
+@media (max-width: 768px) {
+    .map-auth-corner {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 1000;
+    }
+
+    .map-corner-login {
+        background: #1c2b27;
+        border-color: #1a6b57;
+        color: #c8e8e2;
+        font-size: 15px;
+        padding: 8px 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .map-corner-avatar {
+        border: none;
+        width: 40px;
+        height: 40px;
+        font-family: 'Nunito', sans-serif;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+}
