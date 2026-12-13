@@ -30,7 +30,7 @@ function renderSaveForm(slot, lat, lng, defaultNote) {
     wrap.className = 'popup-save-form';
     wrap.innerHTML = `
         <textarea class="place-note-input" rows="2" maxlength="1000" placeholder="Poznámka (jen pro tebe)"></textarea>
-        <button type="button" class="btn-save">Uložit místo</button>
+        <button type="button" class="btn-save">${icon('bookmark', 'icon-inline')} Uložit místo</button>
         <div class="popup-save-msg"></div>
     `;
     const note = wrap.querySelector('textarea');
@@ -47,7 +47,7 @@ function renderSaveForm(slot, lat, lng, defaultNote) {
             msg.textContent = 'Místo se nepodařilo uložit. Zkus to znovu.';
             msg.className = 'popup-save-msg error';
             btn.disabled = false;
-            btn.textContent = 'Uložit místo';
+            btn.innerHTML = `${icon('bookmark', 'icon-inline')} Uložit místo`;
             return;
         }
         wrap.innerHTML = '<div class="popup-save-msg ok">✓ Uloženo do Mých míst</div>';
@@ -77,7 +77,7 @@ function placePopup(place) {
     const el = document.createElement('div');
     el.style.minWidth = '200px';
     el.innerHTML = `
-        <strong>⭐ ${escapeHtml(place.note || 'Moje místo')}</strong><br>
+        <strong>${icon('bookmark', 'icon-inline')} ${escapeHtml(place.note || 'Moje místo')}</strong><br>
         <span style="font-size:12px; color:#7aada0;">${formatCoords(place.lat, place.lng)} · ${formatPlaceDate(place.created_at)}</span>
         <div style="margin-top:8px;"><button type="button" class="btn-place-delete">Smazat</button></div>
     `;

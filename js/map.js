@@ -95,7 +95,7 @@ function updateFilterBtn(count) {
     const btn = document.getElementById('filterBtn');
     if (!btn) return;
     if (count > 0) {
-        btn.innerHTML = `🔍 Filtrovat <span class="active-count">${count}</span> <span class="arrow">▾</span>`;
+        btn.innerHTML = `${icon('search', 'icon-inline')} Filtrovat <span class="active-count">${count}</span> <span class="arrow">▾</span>`;
     } else {
         btn.innerHTML = 'Filtrovat <span class="arrow">▾</span>';
     }
@@ -148,7 +148,7 @@ function locateUser() {
                 opacity: 1,
                 fillOpacity: 0.9
             }).addTo(map);
-            userMarker.bindPopup('📍 Jsi tady').openPopup();
+            userMarker.bindPopup(`${icon('current-location', 'icon-inline')} Jsi tady`).openPopup();
         },
         function() {
             alert('Nepodařilo se zjistit tvou polohu. Zkontroluj nastavení prohlížeče.');
@@ -364,7 +364,7 @@ function fetchWeather(lat, lng, popupElement) {
 
 function showNoResults() {
     const msg = document.createElement('div');
-    msg.innerHTML = '🔍 V okolí nic nenalezeno';
+    msg.innerHTML = `${icon('search', 'icon-inline')} V okolí nic nenalezeno`;
     // Na mobilu tab bar má 64px, přidáme rezervu
     const bottomOffset = isMobile() ? '80px' : '32px';
     msg.style.cssText = `
@@ -399,7 +399,7 @@ map.on('moveend', function() {
     if (searchBtn) return;
 
     searchBtn = document.createElement('button');
-    searchBtn.innerHTML = '🔍 Hledat v této oblasti';
+    searchBtn.innerHTML = `${icon('search', 'icon-inline')} Hledat v této oblasti`;
     // Na mobilu není navbar → dej tlačítko úplně nahoře s malým offsetem
     const topOffset = isMobile() ? '16px' : '80px';
     searchBtn.style.cssText = `
