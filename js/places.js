@@ -65,6 +65,15 @@ const myPlacesLayer = L.featureGroup();
 const placeMarkers = new Map(); // id → marker
 let myPlaces = [];
 
+// Malý oranžový kruh s ikonou záložky; Moje místa nejsou ve shlucích, ať se neztratí.
+const PLACE_ICON = L.divIcon({
+    className: 'place-marker',
+    html: `<div class="place-marker-dot" role="img" aria-label="Moje místo">${icon('bookmark')}</div>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+    popupAnchor: [0, -11],
+});
+
 function formatPlaceDate(iso) {
     return new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
 }
@@ -88,13 +97,10 @@ function placePopup(place) {
 function addPlaceToMap(place) {
     if (placeMarkers.has(place.id)) return;
     myPlaces.unshift(place);
-    const marker = L.circleMarker([place.lat, place.lng], {
-        radius: 9,
-        fillColor: '#c1603a',
-        color: '#faeee8',
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.9,
+    const marker = L.marker([place.lat, place.lng], {
+        icon: PLACE_ICON,
+        title: place.note ? `Moje místo: ${place.note}` : 'Moje místo',
+        zIndexOffset: 1000, // nad značkami a shluky
     });
     marker.bindPopup(() => placePopup(place));
     myPlacesLayer.addLayer(marker);

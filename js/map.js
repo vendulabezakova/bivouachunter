@@ -180,8 +180,78 @@ function overpassQuery(query) {
         });
 }
 
+// =====================
+// ZNAČKY A SHLUKY
+// =====================
+
+const POI_TYPES = {
+    water:   { label: 'Zdroj vody',            color: '#3b8de0', icon: 'droplet' },
+    shelter: { label: 'Přístřešek',            color: '#e0a030', icon: 'home' },
+    camp:    { label: 'Kemp',                  color: '#4cb36e', icon: 'tent' },
+    rescue:  { label: 'Stanice horské služby', color: '#e05a4e', icon: 'first-aid-kit' },
+};
+const MARKER_SIZE = 28;
+const MARKER_SIZE_SELECTED = 36;
+const CLUSTER_MIXED_COLOR = '#1f6f58';
+
+// Typ z OSM tagu → kategorie značky
+function poiCategory(type) {
+    if (type === 'spring' || type === 'drinking_water') return 'water';
+    if (type === 'camp_site') return 'camp';
+    if (type === 'mountain_rescue' || type === 'rescue_station') return 'rescue';
+    return 'shelter';
+}
+
+// Barevný kruh s bílým okrajem a ikonou. Vnitřní role="img" dává značce
+// (Leaflet z ní dělá tlačítko) přístupný název.
+function poiIcon(category, selected) {
+    const t = POI_TYPES[category];
+    const size = selected ? MARKER_SIZE_SELECTED : MARKER_SIZE;
+    return L.divIcon({
+        className: 'poi-marker' + (selected ? ' is-selected' : ''),
+        html: `<div class="poi-marker-dot" style="background:${t.color}" role="img" aria-label="${t.label}">${icon(t.icon)}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -size / 2],
+    });
+}
+
+function createPoiMarker(lat, lng, category, name) {
+    const t = POI_TYPES[category];
+    const marker = L.marker([lat, lng], {
+        icon: poiIcon(category, false),
+        title: name && name !== t.label ? `${t.label}: ${name}` : t.label,
+        bhCategory: category,
+    });
+    // Vybraná (otevřená) značka je větší
+    marker.on('popupopen', () => marker.setIcon(poiIcon(category, true)));
+    marker.on('popupclose', () => marker.setIcon(poiIcon(category, false)));
+    return marker;
+}
+
+// Shluk: kruh s počtem; jeden typ → barva typu, jinak tmavě zelená.
+function clusterIcon(cluster) {
+    const categories = new Set(cluster.getAllChildMarkers().map(m => m.options.bhCategory));
+    const single = categories.size === 1 ? POI_TYPES[[...categories][0]] : null;
+    const count = cluster.getChildCount();
+    const size = count < 10 ? 34 : count < 100 ? 40 : 46;
+    const label = single ? `${single.label}: ${count}` : `Skupina ${count} míst`;
+    return L.divIcon({
+        className: 'poi-cluster',
+        html: `<div class="poi-cluster-dot" style="background:${single ? single.color : CLUSTER_MIXED_COLOR}" role="img" aria-label="${label}">${count}</div>`,
+        iconSize: [size, size],
+    });
+}
+
+const poiCluster = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    zoomToBoundsOnClick: true,
+    spiderfyOnMaxZoom: true,
+    iconCreateFunction: clusterIcon,
+}).addTo(map);
+
 function clearPOI() {
-    poiMarkers.forEach(m => map.removeLayer(m));
+    poiCluster.removeLayers(poiMarkers);
     poiMarkers = [];
 }
 
@@ -235,26 +305,18 @@ function fetchPOIFiltered(lat, lng, waterRadius, shelterRadius) {
 }
 
 function renderPOIElements(elements) {
-    elements.forEach(el => {
+    const markers = elements.map(el => {
         const type = el.tags.tourism || el.tags.amenity || el.tags.natural;
-        const isWater = (type === 'spring' || type === 'drinking_water');
-        const color = isWater ? '#1a5a8a' : '#1a6b57';
-        const icon = isWater ? '💧' : '🛖';
-        const name = el.tags.name || (isWater ? 'Zdroj vody' : 'Přístřešek');
+        const category = poiCategory(type);
+        const t = POI_TYPES[category];
+        const name = el.tags.name || t.label;
 
-        const marker = L.circleMarker([el.lat, el.lon], {
-            radius: 8,
-            fillColor: color,
-            color: '#ffffff',
-            weight: 1.5,
-            opacity: 1,
-            fillOpacity: 0.85
-        }).addTo(map);
+        const marker = createPoiMarker(el.lat, el.lon, category, el.tags.name);
 
         const popupContent = document.createElement('div');
         popupContent.style.minWidth = '260px';
         popupContent.innerHTML = `
-            <strong>${icon} ${name}</strong><br>
+            <strong><span style="color:${t.color}">${icon(t.icon, 'icon-inline')}</span> ${escapeHtml(name)}</strong><br>
             <span style="font-size:12px; color:#7aada0;">${getTypeName(type)}</span>
             <div class="popup-weather"><div style="font-size:11px; color:#4a7a6e; margin-top:4px;">⏳ Načítám počasí...</div></div>
             <div class="popup-save"></div>
@@ -271,8 +333,10 @@ function renderPOIElements(elements) {
                 marker.getPopup().update();
             }
         });
-        poiMarkers.push(marker);
+        return marker;
     });
+    poiMarkers.push(...markers);
+    poiCluster.addLayers(markers);
 }
 
 // =====================
@@ -477,7 +541,10 @@ const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
     opacity: 0.6
 });
 
-const rescueLayer = L.layerGroup();
+// Stanice horské služby jsou ve stejné skupině shluků jako ostatní místa;
+// vrstva se zapíná přidáním/odebráním jejich značek.
+let rescueMarkers = [];
+let rescueVisible = false;
 let rescueLoaded = false;
 
 function loadRescueStations() {
@@ -494,14 +561,13 @@ function loadRescueStations() {
     `;
     overpassQuery(query)
         .then(data => {
-            data.elements.forEach(el => {
-                const marker = L.circleMarker([el.lat, el.lon], {
-                    radius: 9, fillColor: '#c0392b', color: '#ffffff',
-                    weight: 2, opacity: 1, fillOpacity: 0.9
-                });
-                marker.bindPopup(`<strong>🚑 ${el.tags.name || 'Stanice horské služby'}</strong><br><span style="font-size:12px;color:#7aada0;">Horská záchranná služba</span>`);
-                rescueLayer.addLayer(marker);
+            const t = POI_TYPES.rescue;
+            rescueMarkers = data.elements.map(el => {
+                const marker = createPoiMarker(el.lat, el.lon, 'rescue', el.tags.name);
+                marker.bindPopup(`<strong><span style="color:${t.color}">${icon(t.icon, 'icon-inline')}</span> ${escapeHtml(el.tags.name || t.label)}</strong><br><span style="font-size:12px;color:#7aada0;">Horská záchranná služba</span>`);
+                return marker;
             });
+            if (rescueVisible) poiCluster.addLayers(rescueMarkers);
         })
         .catch(err => console.error('Rescue stations error:', err));
 }
@@ -514,11 +580,12 @@ function toggleLayer(name) {
         setMyPlacesVisible(!map.hasLayer(myPlacesLayer));
     }
     if (name === 'rescue') {
-        if (map.hasLayer(rescueLayer)) {
-            map.removeLayer(rescueLayer);
-        } else {
+        rescueVisible = !rescueVisible;
+        if (rescueVisible) {
             loadRescueStations();
-            map.addLayer(rescueLayer);
+            poiCluster.addLayers(rescueMarkers);
+        } else {
+            poiCluster.removeLayers(rescueMarkers);
         }
     }
 }

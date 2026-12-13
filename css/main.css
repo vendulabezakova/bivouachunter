@@ -1166,3 +1166,40 @@ a.btn-login { text-decoration: none; display: inline-block; }
 .icon-inline { vertical-align: -0.15em; }
 .places-panel-close { display: flex; align-items: center; justify-content: center; }
 .places-panel-close .icon { width: 20px; height: 20px; }
+
+/* =====================
+   ZNAČKY A SHLUKY NA MAPĚ
+   ===================== */
+.poi-marker,
+.poi-cluster,
+.place-marker { background: none; border: none; }
+
+.poi-marker-dot,
+.poi-cluster-dot,
+.place-marker-dot {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+
+.poi-marker-dot .icon { width: 16px; height: 16px; }
+.poi-marker.is-selected .poi-marker-dot { border-width: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.poi-marker.is-selected .poi-marker-dot .icon { width: 20px; height: 20px; }
+
+.poi-cluster-dot {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Moje místa: menší oranžový kruh se záložkou, mimo shluky */
+.place-marker-dot { background: #c1603a; border-color: #faeee8; }
+.place-marker-dot .icon { width: 12px; height: 12px; }
+
+.leaflet-marker-icon:focus-visible { outline: 2px solid #faeee8; outline-offset: 2px; border-radius: 50%; }
