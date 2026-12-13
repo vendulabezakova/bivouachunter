@@ -1017,3 +1017,35 @@ a.btn-login { text-decoration: none; display: inline-block; }
         box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
 }
+
+/* =====================
+   ULOŽIT MÍSTO (popup)
+   ===================== */
+.popup-save-form {
+    margin-top: 10px;
+    border-top: 0.5px solid #2e4a42;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.place-note-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0.5px solid #7aada0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Nunito', sans-serif;
+    resize: vertical;
+}
+
+.place-note-input:focus { outline: none; border-color: #1a6b57; }
+
+.popup-save-form .btn-save { flex: none; padding: 10px; font-size: 14px; }
+.popup-save-form .btn-save:disabled { opacity: 0.6; cursor: wait; }
+
+.popup-save-msg { font-size: 12px; }
+.popup-save-msg:empty { display: none; }
+.popup-save-msg.ok { color: #1a6b57; font-weight: 600; margin-top: 10px; }
+.popup-save-msg.error { color: #b03a3a; }

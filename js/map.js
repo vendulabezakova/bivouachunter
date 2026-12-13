@@ -256,11 +256,21 @@ function renderPOIElements(elements) {
         popupContent.innerHTML = `
             <strong>${icon} ${name}</strong><br>
             <span style="font-size:12px; color:#7aada0;">${getTypeName(type)}</span>
-            <div style="font-size:11px; color:#4a7a6e; margin-top:4px;">⏳ Načítám počasí...</div>
+            <div class="popup-weather"><div style="font-size:11px; color:#4a7a6e; margin-top:4px;">⏳ Načítám počasí...</div></div>
+            <div class="popup-save"></div>
         `;
+        const weatherSlot = popupContent.querySelector('.popup-weather');
+        const saveSlot = popupContent.querySelector('.popup-save');
 
         marker.bindPopup(L.popup().setContent(popupContent));
-        marker.on('popupopen', function() { fetchWeather(el.lat, el.lon, popupContent); });
+        marker.on('popupopen', function() {
+            fetchWeather(el.lat, el.lon, weatherSlot);
+            // „Uložit místo“ jen pro přihlášené (js/places.js)
+            if (typeof renderSaveForm === 'function') {
+                renderSaveForm(saveSlot, el.lat, el.lon, el.tags.name || '');
+                marker.getPopup().update();
+            }
+        });
         poiMarkers.push(marker);
     });
 }
@@ -343,9 +353,7 @@ function fetchWeather(lat, lng, popupElement) {
                 `;
             });
             weatherHtml += '</div>';
-            const loading = popupElement.querySelector('div');
-            if (loading) loading.remove();
-            popupElement.innerHTML += weatherHtml;
+            popupElement.innerHTML = weatherHtml;
         })
         .catch(err => console.error('Weather error:', err));
 }
