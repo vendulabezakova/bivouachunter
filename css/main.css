@@ -450,6 +450,22 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     color: #e8a0a0;
 }
 
+/* Hlášky pod formulářem (chyba / úspěch) */
+.auth-message { margin: 16px 0 0; }
+.auth-message[hidden] { display: none; }
+
+.auth-success {
+    background: #12302a;
+    border: 0.5px solid #1a6b57;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #a0cdc5;
+}
+
+.btn-submit:disabled,
+.btn-google:disabled { opacity: 0.6; cursor: wait; }
+
 .user-badge {
     display: flex;
     align-items: center;
