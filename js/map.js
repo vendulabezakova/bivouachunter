@@ -510,6 +510,9 @@ function toggleLayer(name) {
     if (name === 'topo') {
         map.hasLayer(topoLayer) ? map.removeLayer(topoLayer) : map.addLayer(topoLayer);
     }
+    if (name === 'mine' && typeof setMyPlacesVisible === 'function') {
+        setMyPlacesVisible(!map.hasLayer(myPlacesLayer));
+    }
     if (name === 'rescue') {
         if (map.hasLayer(rescueLayer)) {
             map.removeLayer(rescueLayer);
@@ -562,6 +565,7 @@ function switchTab(tab) {
     if (activeTab) activeTab.classList.add('active');
 
     closeLayers();
+    if (tab !== 'saved' && typeof closePlacesPanel === 'function') closePlacesPanel();
 
     if (tab === 'map') {
         const dropdown = document.getElementById('filterDropdown');
@@ -574,6 +578,9 @@ function switchTab(tab) {
             closeFilter(); // zavři cokoliv jiného
             toggleFilter();
         }
+    } else if (tab === 'saved') {
+        closeFilter();
+        openPlacesPanel();
     } else {
         closeFilter();
     }

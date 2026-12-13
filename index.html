@@ -109,6 +109,12 @@
                     Stanice horské služby
                 </label>
             </div>
+            <div class="layer-item disabled" id="layerMine">
+                <label for="l-mine">
+                    <input type="checkbox" id="l-mine" onchange="toggleLayer('mine')" disabled>
+                    Moje místa
+                </label>
+            </div>
             <div class="layer-item disabled">
                 <label for="l-sleep">
                     <input type="checkbox" id="l-sleep" disabled>
@@ -145,6 +151,16 @@
     </div>
 
     <div id="map"></div>
+
+    <!-- MOJE MÍSTA (jen pro přihlášené) -->
+    <div class="places-panel" id="placesPanel">
+        <div class="places-panel-header">
+            <div class="places-panel-title">Moje místa</div>
+            <button type="button" class="places-panel-close" onclick="closePlacesPanel()" title="Zavřít">✕</button>
+        </div>
+        <div class="places-status" id="placesStatus"></div>
+        <ul class="places-list" id="placesList"></ul>
+    </div>
 
     <!-- AKTIVNÍ FILTRY LIŠTA (mobil) -->
     <div class="active-filter-bar" id="activeFilterBar" style="display:none;">

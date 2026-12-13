@@ -56,3 +56,192 @@ function renderSaveForm(slot, lat, lng, defaultNote) {
 
     slot.appendChild(wrap);
 }
+
+// =====================
+// VRSTVA A SEZNAM „MOJE MÍSTA“
+// =====================
+
+const myPlacesLayer = L.featureGroup();
+const placeMarkers = new Map(); // id → marker
+let myPlaces = [];
+
+function formatPlaceDate(iso) {
+    return new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+}
+
+function formatCoords(lat, lng) {
+    return `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+}
+
+function placePopup(place) {
+    const el = document.createElement('div');
+    el.style.minWidth = '200px';
+    el.innerHTML = `
+        <strong>⭐ ${escapeHtml(place.note || 'Moje místo')}</strong><br>
+        <span style="font-size:12px; color:#7aada0;">${formatCoords(place.lat, place.lng)} · ${formatPlaceDate(place.created_at)}</span>
+        <div style="margin-top:8px;"><button type="button" class="btn-place-delete">Smazat</button></div>
+    `;
+    setupDeleteButton(el.querySelector('.btn-place-delete'), place.id);
+    return el;
+}
+
+function addPlaceToMap(place) {
+    if (placeMarkers.has(place.id)) return;
+    myPlaces.unshift(place);
+    const marker = L.circleMarker([place.lat, place.lng], {
+        radius: 9,
+        fillColor: '#c1603a',
+        color: '#faeee8',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9,
+    });
+    marker.bindPopup(() => placePopup(place));
+    myPlacesLayer.addLayer(marker);
+    placeMarkers.set(place.id, marker);
+    renderPlacesList();
+}
+
+function removePlaceFromMap(id) {
+    const marker = placeMarkers.get(id);
+    if (marker) myPlacesLayer.removeLayer(marker);
+    placeMarkers.delete(id);
+    myPlaces = myPlaces.filter(p => p.id !== id);
+    renderPlacesList();
+}
+
+function clearMyPlaces() {
+    myPlacesLayer.clearLayers();
+    placeMarkers.clear();
+    myPlaces = [];
+    renderPlacesList();
+}
+
+async function loadMyPlaces() {
+    const status = document.getElementById('placesStatus');
+    status.textContent = 'Načítám…';
+    const { data, error } = await PlacesAPI.list();
+    if (error) {
+        console.error('Načtení míst se nepovedlo:', error);
+        status.textContent = 'Místa se nepodařilo načíst.';
+        return;
+    }
+    clearMyPlaces();
+    // Seznam je seřazený od nejnovějšího, addPlaceToMap přidává na začátek
+    data.slice().reverse().forEach(addPlaceToMap);
+}
+
+// Mazání na dvě kliknutí, ať se místo nesmaže omylem.
+function setupDeleteButton(btn, id) {
+    let armed = false;
+    let timer = null;
+    btn.addEventListener('click', async function(e) {
+        e.stopPropagation();
+        if (!armed) {
+            armed = true;
+            btn.textContent = 'Opravdu smazat?';
+            btn.classList.add('armed');
+            timer = setTimeout(() => {
+                armed = false;
+                btn.textContent = 'Smazat';
+                btn.classList.remove('armed');
+            }, 3000);
+            return;
+        }
+        clearTimeout(timer);
+        btn.disabled = true;
+        btn.textContent = 'Mažu…';
+        const { error } = await PlacesAPI.remove(id);
+        if (error) {
+            console.error('Smazání místa se nepovedlo:', error);
+            btn.disabled = false;
+            btn.textContent = 'Nepovedlo se, zkusit znovu';
+            armed = false;
+            return;
+        }
+        map.closePopup();
+        removePlaceFromMap(id);
+    });
+}
+
+function showPlace(id) {
+    const marker = placeMarkers.get(id);
+    if (!marker) return;
+    if (!map.hasLayer(myPlacesLayer)) setMyPlacesVisible(true);
+    if (isMobile()) closePlacesPanel();
+    map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14));
+    marker.openPopup();
+}
+
+function renderPlacesList() {
+    const list = document.getElementById('placesList');
+    const status = document.getElementById('placesStatus');
+    if (!list) return;
+    list.innerHTML = '';
+    status.textContent = myPlaces.length === 0
+        ? 'Zatím nemáš žádná uložená místa. Otevři přístřešek nebo pramen na mapě a dej „Uložit místo“.'
+        : '';
+
+    myPlaces.forEach(place => {
+        const li = document.createElement('li');
+        li.className = 'place-item';
+        li.innerHTML = `
+            <div class="place-item-text">
+                <div class="place-item-note">${escapeHtml(place.note || 'Bez poznámky')}</div>
+                <div class="place-item-meta">${formatCoords(place.lat, place.lng)} · ${formatPlaceDate(place.created_at)}</div>
+            </div>
+            <div class="place-item-actions">
+                <button type="button" class="btn-place-show">Zobrazit</button>
+                <button type="button" class="btn-place-delete">Smazat</button>
+            </div>
+        `;
+        li.querySelector('.btn-place-show').addEventListener('click', () => showPlace(place.id));
+        setupDeleteButton(li.querySelector('.btn-place-delete'), place.id);
+        list.appendChild(li);
+    });
+}
+
+function setMyPlacesVisible(visible) {
+    if (visible) map.addLayer(myPlacesLayer);
+    else map.removeLayer(myPlacesLayer);
+    const cb = document.getElementById('l-mine');
+    if (cb) cb.checked = visible;
+}
+
+function openPlacesPanel() {
+    if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+    }
+    closeFilter();
+    closeLayers();
+    setClass('placesPanel', 'open', true);
+}
+
+function closePlacesPanel() {
+    setClass('placesPanel', 'open', false);
+}
+
+function togglePlacesPanel() {
+    const panel = document.getElementById('placesPanel');
+    if (panel && panel.classList.contains('open')) closePlacesPanel();
+    else openPlacesPanel();
+}
+
+// Přihlášení / odhlášení: načíst nebo schovat vlastní místa.
+onUserChange(function(user) {
+    const cb = document.getElementById('l-mine');
+    const item = document.getElementById('layerMine');
+    if (user) {
+        if (cb) cb.disabled = false;
+        if (item) item.classList.remove('disabled');
+        setMyPlacesVisible(true);
+        loadMyPlaces();
+    } else {
+        clearMyPlaces();
+        setMyPlacesVisible(false);
+        closePlacesPanel();
+        if (cb) cb.disabled = true;
+        if (item) item.classList.add('disabled');
+    }
+});
