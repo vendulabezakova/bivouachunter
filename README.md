@@ -19,7 +19,9 @@ BivouacHunter je **čistě statický web** (HTML, CSS, JavaScript) bez vlastníh
 
 - 🗺️ **Turistická mapa** – podklad Mapy.cz s turistickými značkami, volitelně vrstevnice z OpenTopoMap
 - 📍 **Automatická geolokace** – mapa se zazoomuje na tvou polohu; když polohu nepovolíš, ukáže Beskydy
-- 🏕️ **Místa v Beskydech** – přístřešky, zdroje vody a kempy z OpenStreetMap, uložené v projektu a zobrazené hned po načtení (seskupené do shluků); filtr je zúží na vybrané typy v okolí středu mapy
+- 🔎 **Kam jdeš?** – hledání míst s našeptáváním (Mapy.cz Suggest API, Česko a Slovensko)
+- 🏕️ **Místa v Beskydech** – přístřešky, zdroje vody, kempy a horská služba z OpenStreetMap, uložené v projektu a zobrazené hned po načtení (seskupené do shluků); přepínače typů je okamžitě zúží
+- 📋 **Seznam míst** – spodní panel (na počítači levý panel) s místy v zobrazené oblasti nebo v okruhu 500 m / 1 km / 2 km, od nejbližšího; detail s nejbližší vodou, počasím a uložením
 - ⛑️ **Stanice horské služby** – volitelná vrstva
 - 🌤️ **Počasí v popupu** – předpověď na 12 h pro každé místo (teplota, vítr, srážky)
 - 👤 **Účet** – registrace e-mailem a heslem nebo přes Google (Supabase Auth); mapa jde používat i bez přihlášení
@@ -52,7 +54,8 @@ js/config.example.js  vzor konfigurace
 js/auth.js            Supabase Auth: registrace, přihlášení, Google, odhlášení
 js/auth-page.js       formuláře na login.html a signup.html
 js/account.js         tlačítko Přihlásit / uživatelský panel na mapě
-js/map.js             logika mapy, místa z data/, filtry, počasí
+js/map.js             mapa, místa z data/, značky a shluky, poloha, vrstvy, počasí
+js/explore.js         hledání (Mapy.cz Suggest), přepínače typů, seznam a detail míst
 js/places.js          Moje místa (tabulka saved_places)
 js/icons.js           ikony Tabler vložené inline (generuje tools/build-icons.py)
 data/                 místa v Beskydech z OpenStreetMap (GeoJSON + metadata)
@@ -144,7 +147,7 @@ Projekt je ve fázi aktivního vývoje (MVP). Původní Django backend byl nahra
 - Tlačítko „Hledat v této oblasti“ po pohybu mapou
 - Účty přes Supabase (e-mail + heslo, Google)
 - Moje místa – uložení s poznámkou, seznam, vlastní vrstva, mazání
-- Filtrační panel – zdroj vody, přístřešek, kemp
+- Hledání s našeptáváním, přepínače typů míst, seznam a detail ve spodním panelu
 - Výběr vrstev – vrstevnice, stanice horské služby
 - Počasí v popupu – teplota, vítr se směrem, srážky na 12 h
 - Responzivní design pro mobil
