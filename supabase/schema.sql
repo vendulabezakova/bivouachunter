@@ -32,4 +32,4 @@ create policy "Vlastní místa: smazání" on public.saved_places
 
 -- Přístup přes Data API jen pro přihlášené (nepřihlášení nemají k tabulce přístup vůbec).
 revoke all on public.saved_places from anon;
-grant select, insert, delete on public.saved_places to authenticated;
+grant select, insert, update, delete on public.saved_places to authenticated;
