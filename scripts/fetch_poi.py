@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stáhne přístřešky, vodu a horskou službu pro Beskydy z Overpass API
+"""Stáhne přístřešky, vodu, kempy a horskou službu pro Beskydy z Overpass API
 do data/beskydy-poi.geojson (+ data/beskydy-poi.meta.json).
 
 Spuštění z kořene projektu:  python3 scripts/fetch_poi.py
@@ -35,9 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_GEOJSON = ROOT / 'data' / 'beskydy-poi.geojson'
 OUT_META = ROOT / 'data' / 'beskydy-poi.meta.json'
 
-# Stejné tagy, jaké používá js/map.js. Aplikace se ptá jen na body (node);
-# tady se ptáme i na plochy (nwr + out center), aby se nepřišlo o přístřešky
-# zakreslené jako budova.
+# Tagy převzaté z původních Overpass dotazů aplikace, navíc kempy.
+# Stahují se body i plochy (nwr + out center); plocha se uloží jako bod ve středu.
 TAG_FILTERS = {
     'pristresek': [
         '["tourism"="lean_to"]',
@@ -57,8 +56,9 @@ TAG_FILTERS = {
         '["emergency"="mountain_rescue"]',
         '["emergency"="rescue_station"]',
     ],
-    # Kempy: aplikace pro ně zatím žádný dotaz nemá, proto se nestahují.
-    'kemp': [],
+    'kemp': [
+        '["tourism"="camp_site"]',
+    ],
 }
 
 # Další tagy z OSM, které se uloží do properties (pokud je bod má).
@@ -160,7 +160,6 @@ def main():
         'bbox': {'south': BBOX[0], 'west': BBOX[1], 'north': BBOX[2], 'east': BBOX[3]},
         'counts': counts,
         'total': len(features),
-        'note': 'kemp: aplikace pro kempy zatím nemá žádný dotaz, proto se nestahují.',
         'attribution': '© přispěvatelé OpenStreetMap (ODbL), https://www.openstreetmap.org/copyright',
     }
 
