@@ -29,6 +29,11 @@ function distanceOrigin() {
     return originIsUser() ? userLatLng : map.getCenter();
 }
 
+// Referenční bod pro vzdálenost v detailu: zachytí se při otevření detailu,
+// ještě před posunem mapy na místo, a platí, dokud je detail otevřený
+// (i při přechodu na nejbližší vodu). Po zavření detailu se zahodí.
+let detailOrigin = null;
+
 // =====================
 // VYHLEDÁVÁNÍ MÍST (Mapy.cz Suggest API)
 // =====================
@@ -215,7 +220,10 @@ function setSheetState(state) {
     sheetToggle.setAttribute('aria-label', open ? 'Sbalit seznam míst' : 'Rozbalit seznam míst');
     listView.hidden = state === 'detail';
     detailView.hidden = state !== 'detail';
-    if (state !== 'detail') selectPoiMarker(null);
+    if (state !== 'detail') {
+        selectPoiMarker(null);
+        detailOrigin = null;
+    }
 }
 
 sheetToggle.addEventListener('click', function() {
@@ -352,6 +360,7 @@ function openPoiDetail(p, { pan }) {
     const osmType = p.props.tourism || p.props.amenity || p.props.natural || p.props.emergency;
     const water = nearestWater(p);
     const box = document.getElementById('poiDetail');
+    if (!detailOrigin) detailOrigin = { latlng: distanceOrigin(), fromUser: originIsUser() };
 
     box.innerHTML = `
         <div class="detail-type">
@@ -360,7 +369,7 @@ function openPoiDetail(p, { pan }) {
         </div>
         <h2 class="detail-name" tabindex="-1"></h2>
         <dl class="detail-facts">
-            <div><dt>Vzdálenost</dt><dd>${formatDistance(map.distance(distanceOrigin(), p.latlng))} ${originIsUser() ? 'od tebe' : 'od středu mapy'}</dd></div>
+            <div><dt>Vzdálenost</dt><dd>${formatDistance(map.distance(detailOrigin.latlng, p.latlng))} ${detailOrigin.fromUser ? 'od tebe' : 'od středu mapy'}</dd></div>
             ${p.category !== 'water' ? `<div><dt>Nejbližší voda</dt><dd class="detail-water"></dd></div>` : ''}
         </dl>
         ${p.category !== 'rescue' ? '<div class="detail-weather"><div class="detail-loading">⏳ Načítám počasí...</div></div><div class="detail-save"></div>' : ''}
