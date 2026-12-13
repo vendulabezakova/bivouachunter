@@ -394,9 +394,9 @@ function openPoiDetail(p, { pan }) {
     setSheetState('detail');
     selectPoiMarker(p);
     if (pan) {
-        // Přiblížit / rozvinout shluk tak, aby byla vidět samotná značka
-        map.setView(p.latlng, Math.max(map.getZoom(), 15), { animate: false });
-        poiCluster.zoomToShowLayer(p.marker, () => keepMarkerVisible(p.latlng));
+        // Značka je mimo shluky, stačí na ni přiblížit
+        map.setView(p.latlng, Math.max(map.getZoom(), 16), { animate: false });
+        requestAnimationFrame(() => keepMarkerVisible(p.latlng));
     } else {
         requestAnimationFrame(() => keepMarkerVisible(p.latlng));
     }

@@ -163,13 +163,27 @@ function createPoiMarker(lat, lng, category, name) {
     });
 }
 
-// Vybraná značka (otevřený detail) je větší
+// Vybraná značka (otevřený detail) je větší, leží mimo shluky přímo na mapě
+// a je vidět i tehdy, když je její typ vypnutý. Po zavření detailu se vrátí
+// do shluků (jen pokud je typ zapnutý).
 let selectedPoi = null;
 
 function selectPoiMarker(p) {
-    if (selectedPoi && selectedPoi !== p) selectedPoi.marker.setIcon(poiIcon(selectedPoi.category, false));
+    const prev = selectedPoi;
+    if (prev === p) return;
     selectedPoi = p;
-    if (p) p.marker.setIcon(poiIcon(p.category, true));
+    if (prev) {
+        map.removeLayer(prev.marker);
+        prev.marker.setIcon(poiIcon(prev.category, false));
+        prev.marker.setZIndexOffset(0);
+        if (enabledTypes.has(prev.category)) poiCluster.addLayer(prev.marker);
+    }
+    if (p) {
+        poiCluster.removeLayer(p.marker);
+        p.marker.setIcon(poiIcon(p.category, true));
+        p.marker.setZIndexOffset(1000);
+        p.marker.addTo(map);
+    }
 }
 
 // Shluk: kruh s počtem; jeden typ → barva typu, jinak tmavě zelená.
@@ -210,7 +224,8 @@ let poiDataLoaded = false;
 // Překreslí shluky podle zapnutých typů.
 function refreshPoi() {
     poiCluster.clearLayers();
-    poiCluster.addLayers(allPoi.filter(p => enabledTypes.has(p.category)).map(p => p.marker));
+    // vybrané místo zůstává mimo shluky (viz selectPoiMarker)
+    poiCluster.addLayers(allPoi.filter(p => p !== selectedPoi && enabledTypes.has(p.category)).map(p => p.marker));
 }
 
 function createPoiFromFeature(feature) {
