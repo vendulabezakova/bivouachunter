@@ -11,101 +11,76 @@
 </head>
 <body>
 
-    <div class="overlay" id="overlay" onclick="closeFilter(); closeLayers();"></div>
+    <div class="overlay" id="overlay" onclick="closeLayers()"></div>
 
     <nav class="navbar">
         <div class="logo">Bivouac<span>Hunter</span></div>
-        <div class="nav-center">
-            <button class="filter-btn" id="filterBtn" onclick="toggleFilter()">
-                Filtrovat
-                <span class="arrow">▾</span>
+        <div class="nav-right">
+            <button type="button" class="filter-btn" id="layersBtn" data-layers-btn onclick="toggleLayers()" aria-expanded="false" aria-controls="layersDropdown">
+                <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Vrstvy
+                <span class="arrow" aria-hidden="true">▾</span>
             </button>
-            <button class="filter-btn" id="locateBtn">
-                Moje poloha
-            </button>
-            <button class="filter-btn" id="layersBtn" onclick="toggleLayers()">
-                Vrstvy
-                <span class="arrow">▾</span>
-            </button>
+            <button type="button" class="icon-btn" onclick="togglePlacesPanel()" title="Moje místa" aria-label="Moje místa"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></svg></button>
+            <div class="nav-auth" id="navAuth"></div>
         </div>
-        <div class="nav-right" id="navAuth"></div>
     </nav>
 
-    <!-- PŘIHLÁŠENÍ V ROHU MAPY (mobil) -->
-    <div class="map-auth-corner mobile-only" id="mobileAuth"></div>
+    <!-- HLEDÁNÍ, TYPY MÍST A SEZNAM: mobil = horní lišta + bottom sheet, počítač = levý panel -->
+    <aside class="explore" aria-label="Hledání a místa">
+        <div class="explore-top">
+            <div class="search-row">
+                <form class="search-box" id="searchForm" role="search">
+                    <svg class="icon search-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg>
+                    <input type="search" id="placeSearch" placeholder="Kam jdeš? Např. Lysá hora" autocomplete="off"
+                           aria-label="Kam jdeš? Hledat místo" role="combobox" aria-autocomplete="list"
+                           aria-expanded="false" aria-controls="placeSuggest">
+                    <ul class="suggest-list" id="placeSuggest" role="listbox" aria-label="Návrhy míst" hidden></ul>
+                </form>
+                <button type="button" class="icon-btn" onclick="locateUser()" title="Moje poloha" aria-label="Moje poloha"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/><path d="M12 2l0 2"/><path d="M12 20l0 2"/><path d="M20 12l2 0"/><path d="M2 12l2 0"/></svg></button>
+                <div class="mobile-only mobile-auth" id="mobileAuth"></div>
+            </div>
+            <div class="chips-row">
+                <div class="type-chips" id="typeChips" role="group" aria-label="Typy míst"></div>
+                <button type="button" class="icon-btn mobile-only" data-layers-btn onclick="toggleLayers()" title="Vrstvy" aria-label="Vrstvy" aria-expanded="false" aria-controls="layersDropdown"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></button>
+                <button type="button" class="icon-btn mobile-only" onclick="togglePlacesPanel()" title="Moje místa" aria-label="Moje místa"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></svg></button>
+            </div>
+        </div>
+
+        <section class="sheet" id="sheet" data-state="collapsed" aria-label="Místa v okolí">
+            <button type="button" class="sheet-header" id="sheetToggle" aria-expanded="false" aria-controls="sheetBody">
+                <span class="sheet-handle" aria-hidden="true"></span>
+                <span class="sheet-summary" id="sheetSummary" aria-live="polite">Načítám místa…</span>
+            </button>
+            <div class="coverage-hint" id="coverageHint" role="status" hidden>
+                <span>Data zatím pokrývají jen Beskydy.</span>
+                <button type="button" onclick="goToBeskydy()">Zpět do Beskyd</button>
+            </div>
+            <div class="sheet-body" id="sheetBody">
+                <div class="sheet-list" id="sheetListView">
+                    <div class="radius-group" id="radiusGroup" role="radiogroup" aria-label="Okruh seznamu">
+                        <button type="button" class="radius-option" role="radio" aria-checked="true" data-radius="0">Oblast na mapě</button>
+                        <button type="button" class="radius-option" role="radio" aria-checked="false" data-radius="500" tabindex="-1">500 m</button>
+                        <button type="button" class="radius-option" role="radio" aria-checked="false" data-radius="1000" tabindex="-1">1 km</button>
+                        <button type="button" class="radius-option" role="radio" aria-checked="false" data-radius="2000" tabindex="-1">2 km</button>
+                    </div>
+                    <ul class="poi-list" id="poiList" aria-label="Seznam míst od nejbližšího"></ul>
+                    <p class="poi-list-note" id="poiListEmpty" hidden>Tady nic není. Posuň nebo oddal mapu, případně zapni další typy.</p>
+                    <p class="poi-list-note" id="poiListMore" hidden></p>
+                </div>
+                <div class="sheet-detail" id="sheetDetailView" hidden>
+                    <button type="button" class="detail-back" id="detailBack">← Zpět na seznam</button>
+                    <div id="poiDetail"></div>
+                </div>
+            </div>
+        </section>
+    </aside>
 
     <!-- USER PANEL (mobil) -->
     <div class="user-panel-overlay" id="userPanelOverlay" onclick="closeUserPanel()"></div>
     <div class="user-panel" id="userPanel"></div>
 
-    <!-- FILTER DROPDOWN -->
-    <div class="filter-dropdown" id="filterDropdown">
-        <div class="filter-handle"></div>
-            <div class="filter-grid">
-            <div class="filter-group">
-                <label for="f-water">Zdroj vody</label>
-                <select id="f-water">
-                    <option value="">Vše</option>
-                    <option value="500">do 500 m</option>
-                    <option value="1000">do 1 km</option>
-                    <option value="2000">do 2 km</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="f-shelter">Přístřešek</label>
-                <select id="f-shelter">
-                    <option value="">Vše</option>
-                    <option value="500">do 500 m</option>
-                    <option value="1000">do 1 km</option>
-                    <option value="2000">do 2 km</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="f-camp">Kemp</label>
-                <select id="f-camp">
-                    <option value="">Vše</option>
-                    <option value="500">do 500 m</option>
-                    <option value="1000">do 1 km</option>
-                    <option value="2000">do 2 km</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="f-trail">Od pěšiny</label>
-                <select id="f-trail">
-                    <option value="">Vše</option>
-                    <option value="50">do 50 m</option>
-                    <option value="150">do 150 m</option>
-                    <option value="300">do 300 m</option>
-                    <option value="500">do 500 m</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="f-slope">Sklon terénu</label>
-                <select id="f-slope">
-                    <option value="">Vše</option>
-                    <option value="5">do 5°</option>
-                    <option value="8">do 8°</option>
-                    <option value="12">do 12°</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="f-bivakreg">Podmínky bivaku</label>
-                <select id="f-bivakreg">
-                    <option value="">Vše</option>
-                    <option value="allowed">Povoleno</option>
-                    <option value="restricted">S omezením</option>
-                    <option value="forbidden">Zakázáno</option>
-                </select>
-            </div>
-        </div>
-        <div class="filter-footer">
-            <button class="btn-reset" onclick="resetFilters()">Zrušit filtry</button>
-            <button class="btn-apply" onclick="applyFilters()">Zobrazit místa</button>
-        </div>
-    </div>
-
     <!-- LAYERS DROPDOWN -->
-    <div class="filter-dropdown" id="layersDropdown">
+    <div class="filter-dropdown" id="layersDropdown" role="dialog" aria-label="Vrstvy mapy">
         <div class="layers-grid">
             <div class="layer-item">
                 <label for="l-topo">
@@ -162,12 +137,6 @@
 
     <div id="map"></div>
 
-    <!-- HLÁŠKA: MAPA MIMO OBLAST DAT -->
-    <div class="coverage-hint" id="coverageHint" role="status" hidden>
-        <span>Data zatím pokrývají jen Beskydy.</span>
-        <button type="button" onclick="goToBeskydy()">Zpět do Beskyd</button>
-    </div>
-
     <!-- MOJE MÍSTA (jen pro přihlášené) -->
     <div class="places-panel" id="placesPanel">
         <div class="places-panel-header">
@@ -178,54 +147,6 @@
         <ul class="places-list" id="placesList"></ul>
     </div>
 
-    <!-- AKTIVNÍ FILTRY LIŠTA (mobil) -->
-    <div class="active-filter-bar" id="activeFilterBar" style="display:none;">
-        <div class="filter-handle"></div>
-        <div class="filter-tags-row" id="filterTagsRow"></div>
-    </div>
-
-    <!-- TAB BAR (mobil) -->
-    <div class="tab-bar">
-        <button class="tab-item active" id="tab-map" onclick="switchTab('map')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
-                <line x1="9" y1="3" x2="9" y2="18"/>
-                <line x1="15" y1="6" x2="15" y2="21"/>
-            </svg>
-            Mapa
-        </button>
-        <button class="tab-item" id="tab-saved" onclick="switchTab('saved')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-            </svg>
-            Oblíbené
-        </button>
-        <button class="tab-item" id="tab-weather" onclick="switchTab('weather')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>
-            </svg>
-            Počasí
-        </button>
-    </div>
-
-    <!-- FLOATING TLAČÍTKA (mobil) -->
-    <div class="map-floating-btns" id="mapFloatingBtns">
-        <button class="floating-btn" onclick="locateUser()" title="Moje poloha" aria-label="Moje poloha">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-                <circle cx="12" cy="12" r="9" stroke-opacity="0.3"/>
-            </svg>
-        </button>
-        <button class="floating-btn" onclick="toggleLayers()" title="Vrstvy" aria-label="Vrstvy">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                <polyline points="2 17 12 22 22 17"/>
-                <polyline points="2 12 12 17 22 12"/>
-            </svg>
-        </button>
-    </div>
-
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="vendor/leaflet.markercluster/leaflet.markercluster.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -233,6 +154,7 @@
     <script src="js/auth.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/map.js"></script>
+    <script src="js/explore.js"></script>
     <script src="js/account.js"></script>
     <script src="js/places.js"></script>
 

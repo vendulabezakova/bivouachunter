@@ -23,7 +23,7 @@ function renderAccountUI(user) {
 
     if (!user) {
         navAuth.innerHTML = '<a href="login.html" class="btn-login">Přihlásit</a>';
-        mobileAuth.innerHTML = '<a href="login.html" class="btn-login map-corner-login">Přihlásit</a>';
+        mobileAuth.innerHTML = '<a href="login.html" class="btn-login mobile-login">Přihlásit</a>';
         panel.innerHTML = '';
         closeUserPanel();
         return;
@@ -37,11 +37,10 @@ function renderAccountUI(user) {
             <div class="user-avatar">${initial}</div>
             <span class="user-email">${email}</span>
         </div>
-        <button type="button" class="btn-login" onclick="togglePlacesPanel()">Moje místa</button>
         <button type="button" class="btn-login" onclick="logout()">Odhlásit</button>
     `;
     mobileAuth.innerHTML = `
-        <button type="button" class="user-avatar map-corner-avatar" onclick="openUserPanel()" title="Účet" aria-label="Účet ${email}">${initial}</button>
+        <button type="button" class="user-avatar mobile-avatar" onclick="openUserPanel()" title="Účet" aria-label="Účet ${email}">${initial}</button>
     `;
     panel.innerHTML = `
         <div class="user-panel-header">
