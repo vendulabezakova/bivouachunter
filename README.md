@@ -54,6 +54,10 @@ js/auth-page.js       formuláře na login.html a signup.html
 js/account.js         tlačítko Přihlásit / uživatelský panel na mapě
 js/map.js             logika mapy, Overpass, počasí
 js/places.js          Moje místa (tabulka saved_places)
+js/icons.js           ikony Tabler vložené inline (generuje tools/build-icons.py)
+data/                 místa v Beskydech z OpenStreetMap (GeoJSON + metadata)
+scripts/fetch_poi.py  stažení míst z Overpass API do data/
+vendor/               Leaflet.markercluster (lokální kopie)
 supabase/schema.sql   tabulka saved_places a pravidla RLS
 img/                  obrázky
 ```
@@ -94,6 +98,20 @@ Bez klíče se stránka načte, ale podkladová mapa zůstane prázdná.
 5. **Google:** v *Authentication → Sign In / Providers → Google* zapni poskytovatele a vlož *Client ID* a *Client secret* z Google Cloud Console (*APIs & Services → Credentials → OAuth client ID*, typ *Web application*). Jako *Authorized redirect URI* v Googlu zadej `https://abcdefgh.supabase.co/auth/v1/callback` (přesnou adresu ukazuje Supabase u poskytovatele Google).
 
 Bez vyplněných údajů k Supabase mapa funguje dál, jen přihlášení hlásí, že není nastavené.
+
+---
+
+## Data o místech (OpenStreetMap)
+
+Přístřešky, zdroje vody a stanice horské služby pro Beskydy jsou uložené v `data/beskydy-poi.geojson`, datum stažení a počty podle typu v `data/beskydy-poi.meta.json`. Obnovíš je příkazem:
+
+```bash
+python3 scripts/fetch_poi.py
+```
+
+Skript potřebuje jen knihovnu `requests`. Oblast je v proměnné `BBOX` na začátku skriptu. Když Overpass neodpovídá, skript to zkusí třikrát a při neúspěchu nechá stávající data beze změny.
+
+**Atribuce:** data © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL. Odkaz je i v pravém dolním rohu mapy.
 
 ---
 

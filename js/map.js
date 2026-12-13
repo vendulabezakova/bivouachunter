@@ -9,6 +9,11 @@ L.tileLayer(`https://api.mapy.cz/v1/maptiles/outdoor/256/{z}/{x}/{y}?apikey=${MA
     maxZoom: 19,
 }).addTo(map);
 
+// Místa (přístřešky, voda, horská služba) pocházejí z OpenStreetMap
+map.attributionControl.addAttribution(
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© přispěvatelé OpenStreetMap</a> (ODbL)'
+);
+
 // =====================
 // HELPERS
 // =====================
