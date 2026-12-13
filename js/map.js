@@ -40,7 +40,7 @@ function toggleFilter() {
         dropdown.classList.add('open');
         setClass('overlay', 'open', true);
         // Schovat floating tlačítka pod filtrem
-        setClass('map-floating-btns', 'hidden', true);
+        setClass('mapFloatingBtns', 'hidden', true);
         // Schovat aktivní filtr lištu — obsah je vidět přímo ve filtru
         setClass('activeFilterBar', 'hidden', true);
     }
@@ -51,7 +51,7 @@ function closeFilter() {
     setClass('filterDropdown', 'open', false);
     setClass('overlay', 'open', false);
     // Vrátit floating tlačítka
-    setClass('map-floating-btns', 'hidden', false);
+    setClass('mapFloatingBtns', 'hidden', false);
     // Vrátit aktivní filtr lištu (updateActiveFilterBar rozhodne jestli je vidět)
     setClass('activeFilterBar', 'hidden', false);
 }
@@ -324,9 +324,14 @@ function renderPOIElements(elements) {
         const weatherSlot = popupContent.querySelector('.popup-weather');
         const saveSlot = popupContent.querySelector('.popup-save');
 
-        marker.bindPopup(L.popup().setContent(popupContent));
+        // Nahoře nechat místo pro tlačítko „Hledat v této oblasti“ a účet
+        marker.bindPopup(L.popup({ autoPanPaddingTopLeft: [10, 84] }).setContent(popupContent));
         marker.on('popupopen', function() {
-            fetchWeather(el.lat, el.lon, weatherSlot);
+            // Počasí popup zvětší → přepočítat polohu a případně posunout mapu
+            fetchWeather(el.lat, el.lon, weatherSlot).then(() => {
+                const popup = marker.getPopup();
+                if (popup && popup.isOpen()) popup.update();
+            });
             // „Uložit místo“ jen pro přihlášené (js/places.js)
             if (typeof renderSaveForm === 'function') {
                 renderSaveForm(saveSlot, el.lat, el.lon, el.tags.name || '');
@@ -381,7 +386,7 @@ function fetchWeather(lat, lng, popupElement) {
         forecast_days: 1,
         timezone: 'Europe/Prague',
     });
-    fetch(`${OPEN_METEO_URL}?${params}`)
+    return fetch(`${OPEN_METEO_URL}?${params}`)
         .then(r => r.json())
         .then(data => {
             if (!data.hourly) throw new Error(data.reason || 'chybí hodinová předpověď');
@@ -430,7 +435,9 @@ function showNoResults() {
     const msg = document.createElement('div');
     msg.innerHTML = `${icon('search', 'icon-inline')} V okolí nic nenalezeno`;
     // Na mobilu tab bar má 64px, přidáme rezervu
-    const bottomOffset = isMobile() ? '80px' : '32px';
+    const bar = document.getElementById('activeFilterBar');
+    const barHeight = bar && bar.style.display !== 'none' ? bar.offsetHeight : 0;
+    const bottomOffset = isMobile() ? `${80 + barHeight}px` : '32px';
     msg.style.cssText = `
         position: fixed;
         bottom: ${bottomOffset};
@@ -612,6 +619,9 @@ function updateActiveFilterBar() {
     if (shelter) tags.push(`přístřešek do ${shelter} m`);
     if (bivakreg === 'allowed') tags.push('bivak povolen');
     if (bivakreg === 'restricted') tags.push('bivak s omezením');
+
+    // Plovoucí tlačítka na mobilu se posunou nad lištu, ať ji nepřekrývají
+    document.body.classList.toggle('has-filter-bar', tags.length > 0);
 
     if (tags.length > 0) {
         bar.style.display = 'flex';

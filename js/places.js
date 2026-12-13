@@ -222,10 +222,12 @@ function openPlacesPanel() {
     closeFilter();
     closeLayers();
     setClass('placesPanel', 'open', true);
+    setClass('mapFloatingBtns', 'hidden', true); // na mobilu by je panel překryl
 }
 
 function closePlacesPanel() {
     setClass('placesPanel', 'open', false);
+    setClass('mapFloatingBtns', 'hidden', false);
 }
 
 function togglePlacesPanel() {
