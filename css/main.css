@@ -15,15 +15,8 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     z-index: 1000;
 }
 
-.logo {
-    font-size: 20px;
-    font-weight: 600;
-    color: #e0f0ec;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-}
-
-.logo span { color: #1a6b57; }
+.logo { display: flex; align-items: center; flex-shrink: 0; }
+.logo img { display: block; height: 24px; width: auto; }
 
 .filter-btn {
     display: flex;
@@ -232,15 +225,11 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 }
 
 .auth-logo {
-    font-size: 22px;
-    font-weight: 600;
-    color: #e0f0ec;
     margin-bottom: 40px;
-    display: block;
-    text-decoration: none;
+    display: inline-block;
 }
 
-.auth-logo span { color: #1a6b57; }
+.auth-logo img { display: block; height: 28px; width: auto; max-width: 100%; }
 
 .auth-title {
     font-size: 24px;
@@ -425,15 +414,8 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 
 .loading-content { text-align: center; }
 
-.loading-logo {
-    font-size: 28px;
-    font-weight: 600;
-    color: #e0f0ec;
-    margin-bottom: 32px;
-    font-family: 'Nunito', sans-serif;
-}
-
-.loading-logo span { color: #1a6b57; }
+.loading-logo { margin-bottom: 32px; }
+.loading-logo img { display: block; height: 34px; width: auto; max-width: 80vw; margin: 0 auto; }
 
 .loading-spinner {
     width: 40px;
@@ -736,7 +718,8 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     }
 
     .auth-box { position: relative; z-index: 1; max-width: 100%; }
-    .auth-logo { font-size: 16px; margin-bottom: 24px; }
+    .auth-logo { margin-bottom: 24px; }
+    .auth-logo img { height: 22px; }
     .auth-title { font-size: 22px; }
     .auth-subtitle { margin-bottom: 16px; color: #a0cdc5; }
     .form-group { margin-bottom: 10px; }
@@ -751,7 +734,6 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     .divider { margin: 14px 0; }
     .btn-google { padding: 10px; margin-top: 0; }
     .auth-footer { margin-top: 16px; }
-    .auth-logo span { color: #4a7a6e; }
 
     /* VRSTVY — vysune se zdola */
     .filter-dropdown {
