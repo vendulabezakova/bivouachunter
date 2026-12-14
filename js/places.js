@@ -87,7 +87,7 @@ function placePopup(place) {
     el.style.minWidth = '200px';
     el.innerHTML = `
         <strong>${icon('bookmark', 'icon-inline')} ${escapeHtml(place.note || 'Moje místo')}</strong><br>
-        <span style="font-size:12px; color:#7aada0;">${formatCoords(place.lat, place.lng)} · ${formatPlaceDate(place.created_at)}</span>
+        <span style="font-size:13px; color:#7aada0; font-variant-numeric:tabular-nums;">${formatCoords(place.lat, place.lng)} · ${formatPlaceDate(place.created_at)}</span>
         <div style="margin-top:8px;"><button type="button" class="btn-place-delete">Smazat</button></div>
     `;
     setupDeleteButton(el.querySelector('.btn-place-delete'), place.id);

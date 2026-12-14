@@ -1,5 +1,28 @@
+/* PÍSMO: Schibsted Grotesk (SIL OFL, viz fonts/OFL.txt), variabilní 400–900, uložené v projektu */
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root { --font-ui: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
+body { font-family: var(--font-ui); font-size: 16px; background: #0d1f1a; color: #c8e8e2; }
+/* formulářové prvky mají v prohlížeči jinak systémové písmo */
+button, input, textarea, select { font-family: inherit; }
 
 /* NAVBAR */
 .navbar {
@@ -28,7 +51,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 8px;
     color: #c8e8e2;
     font-size: 16px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
@@ -65,7 +88,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 8px;
     color: #1a6b57;
     font-size: 16px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s;
@@ -80,7 +103,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 8px;
     color: #faeee8;
     font-size: 16px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s;
@@ -248,7 +271,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 
 .form-group label {
     display: block;
-    font-size: 12px;
+    font-size: 13px;
     color: #7aada0;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -263,7 +286,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border: 0.5px solid #2e4a42;
     border-radius: 8px;
     font-size: 15px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     transition: border-color 0.15s;
 }
 
@@ -281,7 +304,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     color: #e0f0ec;
     font-size: 16px;
     font-weight: 600;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
     transition: background 0.15s;
     margin-top: 8px;
@@ -297,7 +320,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 8px;
     color: #c8e8e2;
     font-size: 15px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
     margin-top: 12px;
@@ -319,7 +342,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     gap: 12px;
     margin: 20px 0;
     color: #4a7a6e;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .divider::before,
@@ -432,7 +455,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 .loading-text {
     font-size: 14px;
     color: #7aada0;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
 }
 
 /* USER AVATAR GUEST */
@@ -504,7 +527,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 .user-panel-email {
     font-size: 15px;
     color: #c8e8e2;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
 }
 
 .user-panel-menu {
@@ -523,7 +546,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     font-size: 16px;
     color: #c8e8e2;
     text-decoration: none;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     transition: background 0.15s;
 }
 
@@ -535,7 +558,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 }
 
 .soon-tag {
-    font-size: 11px;
+    font-size: 13px;
     color: #c1603a;
     background: #2d1a0e;
     padding: 2px 8px;
@@ -555,7 +578,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 10px;
     color: #7aada0;
     font-size: 15px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
     margin-top: 16px;
 }
@@ -590,12 +613,13 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
 
 .spot-detail-coords {
     font-size: 16px;
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     color: #e0f0ec;
 }
 
 .spot-detail-type {
-    font-size: 12px;
+    font-size: 13px;
     color: #7aada0;
 }
 
@@ -651,7 +675,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 8px;
     color: #e0f0ec;
     font-size: 15px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -663,7 +687,7 @@ body { font-family: 'Nunito', sans-serif; background: #0d1f1a; color: #c8e8e2; }
     border-radius: 8px;
     color: #c8e8e2;
     font-size: 15px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -779,7 +803,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     border: 0.5px solid #7aada0;
     border-radius: 8px;
     font-size: 13px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     resize: vertical;
 }
 
@@ -788,7 +812,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
 .popup-save-form .btn-save { flex: none; padding: 10px; font-size: 14px; }
 .popup-save-form .btn-save:disabled { opacity: 0.6; cursor: wait; }
 
-.popup-save-msg { font-size: 12px; }
+.popup-save-msg { font-size: 13px; }
 .popup-save-msg:empty { display: none; }
 .popup-save-msg.ok { color: #1a6b57; font-weight: 600; margin-top: 10px; }
 .popup-save-msg.error { color: #b03a3a; }
@@ -859,7 +883,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     word-break: break-word;
 }
 
-.place-item-meta { font-size: 12px; color: #7aada0; }
+.place-item-meta { font-size: 13px; color: #7aada0; font-variant-numeric: tabular-nums; }
 
 .place-item-actions { display: flex; gap: 8px; }
 
@@ -868,7 +892,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     padding: 6px 12px;
     border-radius: 8px;
     font-size: 13px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -937,7 +961,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
 .poi-marker.is-selected .poi-marker-dot .icon { width: 20px; height: 20px; }
 
 .poi-cluster-dot {
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
 }
@@ -998,7 +1022,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     background: #0d1f1a;
     border-right: 0.5px solid #2e4a42;
     z-index: 1000;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
 }
 
 #map { left: var(--explore-width); }
@@ -1035,7 +1059,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     border-radius: 20px;
     color: #e0f0ec;
     font-size: 16px; /* 16 px: iOS při fokusu nezoomuje */
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
 }
 .search-box input::placeholder { color: #7aada0; }
 .search-box input:focus { outline: none; border-color: #1a6b57; }
@@ -1062,7 +1086,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
 .suggest-item:hover,
 .suggest-item[aria-selected="true"] { background: #2e4a42; }
 .suggest-name { font-size: 14px; color: #e0f0ec; }
-.suggest-meta { font-size: 12px; color: #7aada0; }
+.suggest-meta { font-size: 13px; color: #7aada0; }
 .suggest-empty { padding: 10px 12px; font-size: 13px; color: #7aada0; }
 
 .chips-row { display: flex; align-items: center; gap: 8px; }
@@ -1080,7 +1104,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     background: transparent;
     color: #7aada0;
     font-size: 13px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     white-space: nowrap;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -1119,7 +1143,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     background: none;
     border: none;
     color: #e0f0ec;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
     text-align: left;
 }
@@ -1147,7 +1171,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     border-radius: 14px;
     color: #c8e8e2;
     font-size: 13px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
 }
@@ -1172,7 +1196,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     background: transparent;
     color: #a0cdc5;
     font-size: 13px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     white-space: nowrap;
     cursor: pointer;
 }
@@ -1190,7 +1214,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     border: none;
     border-bottom: 0.5px solid #1c2b27;
     color: #c8e8e2;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     text-align: left;
     cursor: pointer;
 }
@@ -1211,8 +1235,8 @@ a.btn-login { text-decoration: none; display: inline-block; }
 
 .poi-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .poi-item-name { font-size: 14px; color: #e0f0ec; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.poi-item-type { font-size: 12px; color: #7aada0; }
-.poi-item-dist { font-size: 13px; color: #a0cdc5; white-space: nowrap; }
+.poi-item-type { font-size: 13px; color: #7aada0; }
+.poi-item-dist { font-size: 13px; color: #a0cdc5; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .poi-list-note { font-size: 13px; color: #7aada0; padding: 12px 4px; line-height: 1.5; }
 .poi-list-note[hidden] { display: none; }
@@ -1223,7 +1247,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     border: none;
     color: #52b788;
     font-size: 14px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     padding: 4px 0 12px;
     cursor: pointer;
 }
@@ -1235,22 +1259,22 @@ a.btn-login { text-decoration: none; display: inline-block; }
 .detail-facts { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .detail-facts > div { display: flex; justify-content: space-between; gap: 12px; }
 .detail-facts dt { color: #7aada0; }
-.detail-facts dd { color: #e0f0ec; text-align: right; }
+.detail-facts dd { color: #e0f0ec; text-align: right; font-variant-numeric: tabular-nums; }
 
 .detail-link {
     background: none;
     border: none;
     color: #52b788;
     font-size: 14px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     text-align: right;
     text-decoration: underline;
     cursor: pointer;
     padding: 0;
 }
 
-.detail-weather { color: #c8e8e2; margin-top: 4px; }
-.detail-loading { font-size: 12px; color: #4a7a6e; margin-top: 10px; }
+.detail-weather { color: #c8e8e2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.detail-loading { font-size: 13px; color: #4a7a6e; margin-top: 10px; }
 
 .sheet .place-note-input { background: #1c2b27; color: #e0f0ec; border-color: #2e4a42; }
 .sheet .popup-save-msg.ok { color: #52b788; }
@@ -1269,7 +1293,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
     border: 0.5px solid #4a7a6e;
     border-radius: 20px;
     font-size: 14px;
-    font-family: 'Nunito', sans-serif;
+    font-family: inherit;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     max-width: calc(100% - 32px);
 }
@@ -1293,7 +1317,7 @@ a.btn-login { text-decoration: none; display: inline-block; }
 
     .mobile-auth { align-items: center; }
     .mobile-login { font-size: 14px; padding: 8px 12px; background: #1c2b27; color: #c8e8e2; }
-    .mobile-avatar { width: 40px; height: 40px; border: none; font-family: 'Nunito', sans-serif; cursor: pointer; }
+    .mobile-avatar { width: 40px; height: 40px; border: none; font-family: inherit; cursor: pointer; }
 
     .type-chips {
         flex-wrap: nowrap;
